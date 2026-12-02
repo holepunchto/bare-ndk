@@ -1,6 +1,6 @@
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
 #include <string>
 #include <sys/timerfd.h>
@@ -112,14 +112,6 @@ bare__run(void) {
 
   if (uv_backend_timeout(bare__loop) == 0) return bare__run();
 
-  bare__arm();
-}
-
-// Only the pump arms the timer, so work scheduled from a Java callback would
-// wait until something else woke the loop. Android has no hook for the moment
-// before the looper sleeps, so an addon that calls into JavaScript says so.
-extern "C" __attribute__((visibility("default"))) void
-bare_native_wake(void) {
   bare__arm();
 }
 

@@ -2,11 +2,12 @@ const { test } = require('bare-tap')
 const { afterAnimationFrame } = require('bare-animation-frame')
 const {
   Activity,
+  AlertDialog,
   BitmapFactory,
+  ColorStateList,
   Choreographer,
   ClipData,
   ClipboardManager,
-  Dialog,
   FrameCallback,
   ImageView,
   WebView
@@ -91,8 +92,14 @@ test('shows a bitmap', async (t) => {
   t.equal(view.scaleType, ImageView.SCALE_TYPE.FIT_CENTER, 'fits by default')
 
   view.scaleType = ImageView.SCALE_TYPE.CENTER_CROP
-  view.imageTint = 0xffff0000
-  view.imageTint = null
+  view.imageTintList = ColorStateList.valueOf(0xffff0000)
+
+  t.equal(view.imageTintList.defaultColor, 0xffff0000 | 0, 'tinted')
+
+  view.imageTintList = null
+
+  t.equal(view.imageTintList, null, 'tint cleared')
+
   view.setImageBitmap(BitmapFactory.decodeFile(fixture))
 
   await mount(t, view)
@@ -121,11 +128,11 @@ test('sets the settings of a web view', (t) => {
 test('loads a page into a web view', async (t) => {
   const view = new WebView()
 
-  t.ok(WebView.debuggingEnabled() === WebView, 'returns the class')
+  t.ok(WebView.setWebContentsDebuggingEnabled(true) === WebView, 'returns the class')
 
   view.loadData('<p>Hello</p>')
   view.loadDataWithBaseURL('https://example.com/', '<p>Hello</p>')
-  view.loadURL('about:blank')
+  view.loadUrl('about:blank')
 
   await mount(t, view)
 
@@ -133,19 +140,22 @@ test('loads a page into a web view', async (t) => {
 })
 
 test('shows and cancels a dialog', async (t) => {
-  const dialog = new Dialog({
-    title: 'Title',
-    message: 'Message',
-    positive: 'OK',
-    negative: 'Cancel'
-  })
+  const dialog = new AlertDialog.Builder()
+    .setTitle('Title')
+    .setMessage('Message')
+    .setPositiveButton('OK')
+    .setNegativeButton('Cancel')
+    .create()
 
-  const response = new Promise((resolve) => dialog.once('response', resolve))
+  const cancelled = new Promise((resolve) => dialog.once('cancel', resolve))
 
   t.ok(dialog.show() === dialog, 'returns the dialog')
 
   await afterAnimationFrame()
 
   t.ok(dialog.cancel() === dialog, 'returns the dialog')
-  t.equal(await response, Dialog.BUTTON.DISMISSED, 'dismissed')
+
+  await cancelled
+
+  t.pass('cancelled')
 })

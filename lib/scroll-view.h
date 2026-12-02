@@ -2,9 +2,9 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
 #include "activity.h"
 #include "bridging.h"

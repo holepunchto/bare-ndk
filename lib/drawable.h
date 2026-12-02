@@ -4,9 +4,9 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
 #include "activity.h"
 #include "bridging.h"
@@ -178,6 +178,61 @@ bare_ndk_gradient_drawable_corner_radii(js_env_t *env, js_callback_info_t *info)
   radii.copy_from(values);
 
   drawable.get_class().get_method<void(java_array_t<float>)>("setCornerRadii")(drawable, radii);
+
+  return nullptr;
+}
+
+static js_value_t *
+bare_ndk_drawable_bounds(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 5;
+  js_value_t *argv[5];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 5);
+
+  java_object_t<"android/graphics/drawable/Drawable"> drawable;
+  err = bare_ndk__read_object(env, state, argv[0], "drawable", &drawable);
+  if (err < 0) return nullptr;
+
+  if (argc == 1) {
+    auto bounds = drawable.get_class().get_method<java_object_t<"android/graphics/Rect">()>("getBounds")(drawable);
+
+    auto type = bounds.get_class();
+
+    js_value_t *result;
+    err = js_create_object(env, &result);
+    assert(err == 0);
+
+#define V(name) \
+  { \
+    js_value_t *value; \
+    err = js_create_int32(env, bounds.get(type.get_field<int32_t>(name)), &value); \
+    assert(err == 0); \
+    err = js_set_named_property(env, result, name, value); \
+    assert(err == 0); \
+  }
+    V("left")
+    V("top")
+    V("right")
+    V("bottom")
+#undef V
+
+    return result;
+  }
+
+  int32_t edges[4];
+
+  for (int i = 0; i < 4; i++) {
+    err = js_get_value(env, js_number_t(argv[i + 1]), edges[i]);
+    assert(err == 0);
+  }
+
+  drawable.get_class().get_method<void(int32_t, int32_t, int32_t, int32_t)>("setBounds")(drawable, edges[0], edges[1], edges[2], edges[3]);
 
   return nullptr;
 }

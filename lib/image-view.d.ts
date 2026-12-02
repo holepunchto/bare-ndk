@@ -1,4 +1,5 @@
 import { Wrapper } from 'bare-jni-registry'
+import NDKColorStateList = require('./color-state-list')
 import NDKView = require('./view')
 
 /** A view that shows an image, as an `android.widget.ImageView`. */
@@ -6,8 +7,9 @@ interface NDKImageView extends NDKView {
   /** How the image is fitted to the view, as a `SCALE_TYPE` constant. */
   scaleType: string
 
-  /** A colour drawn over the image, or `null` for none. */
-  set imageTint(value: number | null)
+  /** Colours drawn over the image, or `null` for none. */
+  get imageTintList(): NDKColorStateList | null
+  set imageTintList(value: Wrapper | null)
 
   /** Show `bitmap`, or nothing when it is `null`. */
   setImageBitmap(bitmap: Wrapper | null): this

@@ -1,7 +1,7 @@
 const { test } = require('bare-tap')
 const { afterAnimationFrame } = require('bare-animation-frame')
-const { FrameGroup, MotionEvent, SystemClock, Toggle } = require('..')
-const { mount } = require('./helpers')
+const { FrameGroup, MotionEvent, SystemClock, Switch } = require('..')
+const { measure, mount } = require('./helpers')
 
 const { ACTION } = MotionEvent
 
@@ -79,9 +79,9 @@ test('a touch outside every child is not handled', async (t) => {
 
 test('tapping a switch toggles it', async (t) => {
   const group = new FrameGroup()
-  const toggle = new Toggle()
+  const toggle = new Switch()
 
-  const { width, height } = toggle.naturalSize
+  const { width, height } = measure(toggle)
 
   group.addView(toggle)
   group.setFrame(toggle, 0, 0, width, height)

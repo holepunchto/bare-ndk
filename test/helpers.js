@@ -1,5 +1,5 @@
 const { afterAnimationFrame } = require('bare-animation-frame')
-const { Activity, FrameGroup } = require('..')
+const { Activity, FrameGroup, View } = require('..')
 
 // The activity has one content view, so the tests share a root and swap what
 // is inside it.
@@ -9,7 +9,7 @@ exports.root = function shared() {
   if (root === null) {
     root = new FrameGroup()
 
-    Activity.contentView(root)
+    Activity.setContentView(root)
   }
 
   return root
@@ -40,4 +40,15 @@ exports.place = function place(t, view, width, height) {
   group.setFrame(view, 40, 30, width, height)
 
   return exports.mount(t, group)
+}
+
+// The size a view asks for when nothing limits it.
+exports.measure = function measure(view) {
+  const { makeMeasureSpec, UNSPECIFIED } = View.MeasureSpec
+
+  const spec = makeMeasureSpec(0, UNSPECIFIED)
+
+  view.measure(spec, spec)
+
+  return { width: view.measuredWidth, height: view.measuredHeight }
 }

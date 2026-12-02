@@ -37,10 +37,10 @@ interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<M
   enabled: boolean
 
   /** Whether Android draws its highlight over the view when it has focus. */
-  defaultFocusHighlight: boolean
+  defaultFocusHighlightEnabled: boolean
 
-  /** Whether the view is shown. A hidden view still keeps its place in the layout. */
-  visible: boolean
+  /** One of `NDKView.VISIBLE`, `INVISIBLE` or `GONE`. */
+  visibility: number
 
   /** How opaque the view is, from 0 to 1. */
   alpha: number
@@ -85,10 +85,40 @@ interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<M
   set background(value: Wrapper)
 
   set backgroundColor(value: number)
+
+  /** Measure the view, with specs from `NDKView.MeasureSpec.makeMeasureSpec()`. */
+  measure(widthMeasureSpec: number, heightMeasureSpec: number): this
+
+  /** The width from the last `measure()`. */
+  readonly measuredWidth: number
+
+  /** The height from the last `measure()`. */
+  readonly measuredHeight: number
+
+  /** Tell the drawables of the view about its state, such as whether it is checked. */
+  refreshDrawableState(): this
+
+  /** Finish any animation the drawables of the view run to their current state. */
+  jumpDrawablesToCurrentState(): this
 }
 
 declare class NDKView<M extends Record<keyof M, unknown[]> = {}> {
   protected constructor()
+
+  static readonly VISIBLE: number
+  static readonly INVISIBLE: number
+
+  /** Hidden and left out of layout. */
+  static readonly GONE: number
+
+  /** Measure specs, as `android.view.View.MeasureSpec`. */
+  static readonly MeasureSpec: {
+    readonly UNSPECIFIED: number
+    readonly EXACTLY: number
+    readonly AT_MOST: number
+
+    makeMeasureSpec(size: number, mode: number): number
+  }
 }
 
 export = NDKView

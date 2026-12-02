@@ -4,14 +4,16 @@
 #include <utf.h>
 
 #include "lib/activity.h"
+#include "lib/alert-dialog.h"
 #include "lib/bitmap.h"
 #include "lib/bridging.h"
 #include "lib/drawable.h"
-#include "lib/edit-field.h"
+#include "lib/edit-text.h"
 #include "lib/progress-bar.h"
 #include "lib/choreographer.h"
+#include "lib/color-state-list.h"
 #include "lib/frame-callback.h"
-#include "lib/toggle.h"
+#include "lib/switch.h"
 #include "lib/frame-group.h"
 #include "lib/image-view.h"
 #include "lib/motion-event.h"
@@ -22,14 +24,15 @@
 #include "lib/system-clock.h"
 #include "lib/text-view.h"
 #include "lib/text.h"
+#include "lib/theme.h"
 #include "lib/typeface.h"
 #include "lib/view-group.h"
 #include "lib/clip-data.h"
 #include "lib/clipboard-manager.h"
-#include "lib/dialog.h"
 #include "lib/ui-mode-manager.h"
 #include "lib/view.h"
 #include "lib/web-settings.h"
+#include "lib/window.h"
 #include "lib/window-insets.h"
 #include "lib/window-insets-controller.h"
 #include "lib/web-view.h"
@@ -43,12 +46,13 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   bare_ndk_state_t *state = bare_ndk_state_create(env, exports);
 
+  bare_ndk_activity_register(bare_native_activity->env);
   bare_ndk_frame_group_register(bare_native_activity->env);
   bare_ndk_scroll_view_register(bare_native_activity->env);
-  bare_ndk_edit_field_register(bare_native_activity->env);
+  bare_ndk_edit_text_register(bare_native_activity->env);
   bare_ndk_frame_callback_register(bare_native_activity->env);
-  bare_ndk_toggle_register(bare_native_activity->env);
-  bare_ndk_dialog_register(bare_native_activity->env);
+  bare_ndk_switch_register(bare_native_activity->env);
+  bare_ndk_alert_dialog_register(bare_native_activity->env);
 
 #define V(name, fn) \
   { \
@@ -76,7 +80,7 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   R("adopt", bare_jni_adopt)
 
   V("activityInit", bare_ndk_activity_init)
-  V("activityContentView", bare_ndk_activity_content_view)
+  V("activitySetContentView", bare_ndk_activity_set_content_view)
   V("activityResources", bare_ndk_activity_resources)
 
   V("resourcesDisplayMetrics", bare_ndk_resources_display_metrics)
@@ -84,9 +88,15 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("uiModeManagerApplicationNightMode", bare_ndk_ui_mode_manager_application_night_mode)
 
-  V("dialogInit", bare_ndk_dialog_init)
-  V("dialogShow", bare_ndk_dialog_show)
-  V("dialogCancel", bare_ndk_dialog_cancel)
+  V("alertDialogBuilderInit", bare_ndk_alert_dialog_builder_init)
+  V("alertDialogBuilderSetTitle", bare_ndk_alert_dialog_builder_set_title)
+  V("alertDialogBuilderSetMessage", bare_ndk_alert_dialog_builder_set_message)
+  V("alertDialogBuilderSetPositiveButton", bare_ndk_alert_dialog_builder_set_positive_button)
+  V("alertDialogBuilderSetNegativeButton", bare_ndk_alert_dialog_builder_set_negative_button)
+  V("alertDialogBuilderSetNeutralButton", bare_ndk_alert_dialog_builder_set_neutral_button)
+  V("alertDialogBuilderCreate", bare_ndk_alert_dialog_builder_create)
+  V("alertDialogShow", bare_ndk_alert_dialog_show)
+  V("alertDialogCancel", bare_ndk_alert_dialog_cancel)
 
   V("clipDataNewPlainText", bare_ndk_clip_data_new_plain_text)
   V("clipDataItemCount", bare_ndk_clip_data_item_count)
@@ -109,8 +119,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("windowInsetsControllerShow", bare_ndk_window_insets_controller_show)
   V("windowInsetsControllerHide", bare_ndk_window_insets_controller_hide)
-  V("viewDefaultFocusHighlight", bare_ndk_view_default_focus_highlight)
-  V("viewVisible", bare_ndk_view_visible)
+  V("viewDefaultFocusHighlightEnabled", bare_ndk_view_default_focus_highlight_enabled)
+  V("viewVisibility", bare_ndk_view_visibility)
   V("viewAlpha", bare_ndk_view_alpha)
   V("viewTranslationX", bare_ndk_view_translation_x)
   V("viewTranslationY", bare_ndk_view_translation_y)
@@ -130,6 +140,12 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("viewSetPadding", bare_ndk_view_set_padding)
   V("viewClipToOutline", bare_ndk_view_clip_to_outline)
   V("viewBackground", bare_ndk_view_background)
+  V("viewMeasure", bare_ndk_view_measure)
+  V("viewMeasuredWidth", bare_ndk_view_measured_width)
+  V("viewMeasuredHeight", bare_ndk_view_measured_height)
+  V("viewRefreshDrawableState", bare_ndk_view_refresh_drawable_state)
+  V("viewJumpDrawablesToCurrentState", bare_ndk_view_jump_drawables_to_current_state)
+  V("viewMakeMeasureSpec", bare_ndk_view_make_measure_spec)
 
   V("windowInsetsInsets", bare_ndk_window_insets_insets)
 
@@ -171,13 +187,25 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("imageViewInit", bare_ndk_image_view_init)
   V("imageViewSetImageBitmap", bare_ndk_image_view_set_image_bitmap)
   V("imageViewScaleType", bare_ndk_image_view_scale_type)
-  V("imageViewImageTint", bare_ndk_image_view_image_tint)
+  V("imageViewImageTintList", bare_ndk_image_view_image_tint_list)
 
-  V("activityThemeColor", bare_ndk_activity_theme_color)
+  V("activitySetTheme", bare_ndk_activity_set_theme)
+  V("activityTheme", bare_ndk_activity_theme)
+  V("activityWindow", bare_ndk_activity_window)
+  V("activityEventMask", bare_ndk_activity_event_mask)
 
   V("progressBarInit", bare_ndk_progress_bar_init)
   V("progressBarIndeterminate", bare_ndk_progress_bar_indeterminate)
-  V("progressBarIndeterminateTint", bare_ndk_progress_bar_indeterminate_tint)
+  V("progressBarIndeterminateDrawable", bare_ndk_progress_bar_indeterminate_drawable)
+  V("progressBarIndeterminateTintList", bare_ndk_progress_bar_indeterminate_tint_list)
+
+  V("themeRebase", bare_ndk_theme_rebase)
+  V("themeResolveAttribute", bare_ndk_theme_resolve_attribute)
+
+  V("windowSetBackgroundDrawableResource", bare_ndk_window_set_background_drawable_resource)
+
+  V("colorStateListValueOf", bare_ndk_color_state_list_value_of)
+  V("colorStateListDefaultColor", bare_ndk_color_state_list_default_color)
 
   V("choreographerGetInstance", bare_ndk_choreographer_get_instance)
   V("choreographerPostFrameCallback", bare_ndk_choreographer_post_frame_callback)
@@ -196,18 +224,24 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("frameCallbackInit", bare_ndk_frame_callback_init)
   V("frameCallbackEventMask", bare_ndk_frame_callback_event_mask)
 
-  V("toggleInit", bare_ndk_toggle_init)
-  V("toggleEventMask", bare_ndk_toggle_event_mask)
-  V("toggleChecked", bare_ndk_toggle_checked)
-  V("toggleNaturalSize", bare_ndk_toggle_natural_size)
+  V("switchInit", bare_ndk_switch_init)
+  V("switchEventMask", bare_ndk_switch_event_mask)
+  V("switchChecked", bare_ndk_switch_checked)
+  V("switchThumbDrawable", bare_ndk_switch_thumb_drawable)
+  V("switchTrackDrawable", bare_ndk_switch_track_drawable)
+  V("switchThumbTintList", bare_ndk_switch_thumb_tint_list)
+  V("switchTrackTintList", bare_ndk_switch_track_tint_list)
 
-  V("editFieldInit", bare_ndk_edit_field_init)
-  V("editFieldEventMask", bare_ndk_edit_field_event_mask)
-  V("editFieldHint", bare_ndk_edit_field_hint)
-  V("editFieldInputType", bare_ndk_edit_field_input_type)
-  V("editFieldImeOptions", bare_ndk_edit_field_ime_options)
-  V("editFieldSelection", bare_ndk_edit_field_selection)
-  V("editFieldFocus", bare_ndk_edit_field_focus)
+  V("editTextInit", bare_ndk_edit_text_init)
+  V("editTextEventMask", bare_ndk_edit_text_event_mask)
+  V("editTextHint", bare_ndk_edit_text_hint)
+  V("editTextHintTextColor", bare_ndk_edit_text_hint_text_color)
+  V("editTextInputType", bare_ndk_edit_text_input_type)
+  V("editTextImeOptions", bare_ndk_edit_text_ime_options)
+  V("editTextSelectionStart", bare_ndk_edit_text_selection_start)
+  V("editTextSelectionEnd", bare_ndk_edit_text_selection_end)
+  V("editTextSetSelection", bare_ndk_edit_text_set_selection)
+  V("editTextFocus", bare_ndk_edit_text_focus)
 
   V("textViewInit", bare_ndk_text_view_init)
   V("textViewText", bare_ndk_text_view_text)
@@ -226,6 +260,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("typefaceCreate", bare_ndk_typeface_create)
   V("typefaceCreateFromTypeface", bare_ndk_typeface_create_from_typeface)
 
+  V("drawableBounds", bare_ndk_drawable_bounds)
+
   V("gradientDrawableInit", bare_ndk_gradient_drawable_init)
   V("gradientDrawableColor", bare_ndk_gradient_drawable_color)
   V("gradientDrawableCornerRadius", bare_ndk_gradient_drawable_corner_radius)
@@ -233,9 +269,9 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("gradientDrawableStroke", bare_ndk_gradient_drawable_stroke)
 
   V("webViewInit", bare_ndk_web_view_init)
-  V("webViewDebuggingEnabled", bare_ndk_web_view_debugging_enabled)
+  V("webViewSetWebContentsDebuggingEnabled", bare_ndk_web_view_set_web_contents_debugging_enabled)
   V("webViewSettings", bare_ndk_web_view_settings)
-  V("webViewLoadURL", bare_ndk_web_view_load_url)
+  V("webViewLoadUrl", bare_ndk_web_view_load_url)
   V("webViewLoadData", bare_ndk_web_view_load_data)
   V("webViewLoadDataWithBaseURL", bare_ndk_web_view_load_data_with_base_url)
 
@@ -256,14 +292,15 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("FRAME_CALLBACK_EVENT_FRAME", bare_ndk_frame_callback_event_frame)
 
-  V("TOGGLE_EVENT_CHECKED", bare_ndk_toggle_event_checked)
-  V("TOGGLE_EVENT_FOCUS_CHANGED", bare_ndk_toggle_event_focus_changed)
+  V("SWITCH_EVENT_CHECKED_CHANGED", bare_ndk_switch_event_checked_changed)
+  V("SWITCH_EVENT_FOCUS_CHANGED", bare_ndk_switch_event_focus_changed)
 
-  V("EDIT_FIELD_EVENT_CHANGED", bare_ndk_edit_field_event_changed)
-  V("EDIT_FIELD_EVENT_REPLACING", bare_ndk_edit_field_event_replacing)
-  V("EDIT_FIELD_EVENT_SELECTION_CHANGED", bare_ndk_edit_field_event_selection_changed)
-  V("EDIT_FIELD_EVENT_FOCUS_CHANGED", bare_ndk_edit_field_event_focus_changed)
-  V("EDIT_FIELD_EVENT_ACTION", bare_ndk_edit_field_event_action)
+  V("EDIT_TEXT_EVENT_TEXT_CHANGED", bare_ndk_edit_text_event_text_changed)
+  V("EDIT_TEXT_EVENT_SELECTION_CHANGED", bare_ndk_edit_text_event_selection_changed)
+  V("EDIT_TEXT_EVENT_FOCUS_CHANGED", bare_ndk_edit_text_event_focus_changed)
+  V("EDIT_TEXT_EVENT_EDITOR_ACTION", bare_ndk_edit_text_event_editor_action)
+
+  V("ACTIVITY_EVENT_CONFIGURATION_CHANGED", bare_ndk_activity_event_configuration_changed)
 
   V("FRAME_GROUP_EVENT_SIZE_CHANGED", bare_ndk_frame_group_event_size_changed)
   V("FRAME_GROUP_EVENT_INSETS_CHANGED", bare_ndk_frame_group_event_insets_changed)
@@ -290,6 +327,14 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("UI_MODE_NIGHT_UNDEFINED", bare_ndk__configuration_constant("UI_MODE_NIGHT_UNDEFINED"))
   V("UI_MODE_NIGHT_NO", bare_ndk__configuration_constant("UI_MODE_NIGHT_NO"))
   V("UI_MODE_NIGHT_YES", bare_ndk__configuration_constant("UI_MODE_NIGHT_YES"))
+
+  V("VIEW_VISIBLE", bare_ndk__view_constant("VISIBLE"))
+  V("VIEW_INVISIBLE", bare_ndk__view_constant("INVISIBLE"))
+  V("VIEW_GONE", bare_ndk__view_constant("GONE"))
+
+  V("MEASURE_SPEC_UNSPECIFIED", bare_ndk__measure_spec_constant("UNSPECIFIED"))
+  V("MEASURE_SPEC_EXACTLY", bare_ndk__measure_spec_constant("EXACTLY"))
+  V("MEASURE_SPEC_AT_MOST", bare_ndk__measure_spec_constant("AT_MOST"))
 
   V("UI_MODE_MANAGER_MODE_NIGHT_AUTO", bare_ndk__ui_mode_manager_constant("MODE_NIGHT_AUTO"))
   V("UI_MODE_MANAGER_MODE_NIGHT_CUSTOM", bare_ndk__ui_mode_manager_constant("MODE_NIGHT_CUSTOM"))

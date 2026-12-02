@@ -2,9 +2,9 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
 #include <string>
 
@@ -31,7 +31,7 @@ bare_ndk_web_view_init(js_env_t *env, js_callback_info_t *info) {
 }
 
 static js_value_t *
-bare_ndk_web_view_debugging_enabled(js_env_t *env, js_callback_info_t *info) {
+bare_ndk_web_view_set_web_contents_debugging_enabled(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   size_t argc = 1;

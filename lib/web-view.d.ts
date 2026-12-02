@@ -5,7 +5,7 @@ import NDKWebSettings = require('./web-settings')
 interface NDKWebView extends NDKView {
   readonly settings: NDKWebSettings
 
-  loadURL(url: string): this
+  loadUrl(url: string): this
 
   /** Load `data` as the page. `mimeType` defaults to `text/html` and `encoding` to `utf-8`. */
   loadData(data: string, mimeType?: string, encoding?: string): this
@@ -27,7 +27,7 @@ declare class NDKWebView {
   constructor()
 
   /** Let Chrome's DevTools inspect every web view in the app. */
-  static debuggingEnabled(enabled?: boolean): typeof NDKWebView
+  static setWebContentsDebuggingEnabled(enabled: boolean): typeof NDKWebView
 }
 
 export = NDKWebView

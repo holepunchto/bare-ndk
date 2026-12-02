@@ -3,18 +3,17 @@ package to.holepunch.bare.ndk;
 import android.content.Context;
 import android.graphics.Rect;
 import android.widget.CompoundButton;
-import android.widget.Switch;
 
 // Android tells a listener that the check changed and tells a subclass nothing,
 // so the view is its own listener.
-public final class Toggle extends Switch implements CompoundButton.OnCheckedChangeListener {
-  public static final int EVENT_CHECKED = 1;
+public final class Switch extends android.widget.Switch implements CompoundButton.OnCheckedChangeListener {
+  public static final int EVENT_CHECKED_CHANGED = 1;
   public static final int EVENT_FOCUS_CHANGED = 2;
 
   private int events;
 
   public
-  Toggle(Context context) {
+  Switch(Context context) {
     super(context);
 
     setOnCheckedChangeListener(this);
@@ -26,7 +25,7 @@ public final class Toggle extends Switch implements CompoundButton.OnCheckedChan
   }
 
   private native void
-  onChecked();
+  onChecked(boolean checked);
 
   private native void
   onFocus(boolean focused);
@@ -34,7 +33,7 @@ public final class Toggle extends Switch implements CompoundButton.OnCheckedChan
   @Override
   public void
   onCheckedChanged(CompoundButton button, boolean checked) {
-    if ((events & EVENT_CHECKED) != 0) onChecked();
+    if ((events & EVENT_CHECKED_CHANGED) != 0) onChecked(checked);
   }
 
   @Override

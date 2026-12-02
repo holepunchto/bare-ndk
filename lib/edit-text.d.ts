@@ -1,10 +1,12 @@
 import NDKTextView = require('./text-view')
 
 /** A view for editing text, as an `android.widget.EditText`. */
-interface NDKEditField extends NDKTextView<NDKEditField.Events> {
+interface NDKEditText extends NDKTextView<NDKEditText.Events> {
   /** Text shown while the field is empty. */
   get hint(): string | null
   set hint(value: string)
+
+  hintTextColor: number
 
   /**
    * The kind of text, as one `INPUT_TYPE.CLASS_*` combined with flags and a variation. Compare
@@ -15,9 +17,14 @@ interface NDKEditField extends NDKTextView<NDKEditField.Events> {
   /** What the return key of the soft keyboard does, as an `IME_OPTIONS` constant. */
   imeOptions: number
 
-  /** The selected range. With nothing selected, both are at the caret. */
-  get selection(): { start: number; end: number }
-  set selection(selection: { start?: number; end?: number })
+  /** Where the selection starts. With nothing selected, it is the caret. */
+  readonly selectionStart: number
+
+  /** Where the selection ends. With nothing selected, it is the caret. */
+  readonly selectionEnd: number
+
+  /** Select from `start` to `stop`, or put the caret at `start`. */
+  setSelection(start: number, stop?: number): this
 
   /**
    * Take the focus, which shows the soft keyboard once the window has the focus itself. Until
@@ -29,7 +36,7 @@ interface NDKEditField extends NDKTextView<NDKEditField.Events> {
   clearFocus(): this
 }
 
-declare class NDKEditField {
+declare class NDKEditText {
   constructor()
 
   static readonly INPUT_TYPE: {
@@ -58,22 +65,19 @@ declare class NDKEditField {
   }
 }
 
-declare namespace NDKEditField {
+declare namespace NDKEditText {
   export interface Events {
-    /** The text changed. */
-    changed: []
-
-    /** The text from `start` to `end` is being replaced by `text`. */
-    replacing: [text: string, start: number, end: number]
+    /** `lengthBefore` characters at `start` were replaced by `lengthAfter` new ones in `text`. */
+    textChanged: [text: string, start: number, lengthBefore: number, lengthAfter: number]
 
     selectionChanged: [start: number, end: number]
 
     /** The field got or lost the focus. `focused` is 1 or 0. */
     focusChanged: [focused: number]
 
-    /** The user pressed the return key of the soft keyboard. */
-    action: []
+    /** The user pressed the action key of the soft keyboard, as an `IME_OPTIONS.ACTION_*`. */
+    editorAction: [action: number]
   }
 }
 
-export = NDKEditField
+export = NDKEditText

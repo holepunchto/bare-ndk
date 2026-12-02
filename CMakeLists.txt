@@ -11,8 +11,8 @@ use_java()
 
 fetch_package("github:holepunchto/bare@1.38.0")
 fetch_package("github:holepunchto/libpath#a68d099")
-fetch_package("github:holepunchto/libjstl")
-fetch_package("github:holepunchto/libjnitl")
+fetch_package("github:holepunchto/libjstl#37ceb9a")
+fetch_package("github:holepunchto/libjnitl#980b168")
 
 add_bare_module(
   bare_ndk
@@ -45,14 +45,14 @@ add_dex(
 add_dex(
   bare_ndk_classes
   SOURCES
-    lib/Dialog.java
-    lib/EditField.java
+    lib/AlertDialogBuilder.java
+    lib/EditText.java
     lib/FrameCallback.java
     lib/FrameGroup.java
     lib/LetterSpacingSpan.java
     lib/HorizontalScrollGroup.java
     lib/ScrollGroup.java
-    lib/Toggle.java
+    lib/Switch.java
   INCLUDE_JARS
     ${android_jar}
 )
@@ -72,10 +72,10 @@ add_library_targets(
       path::static
       jnitl
       android
+      c++_shared
   TYPE SHARED
   EXPORTS
     bare_native_activity
-    bare_native_wake
     Java_to_holepunch_bare_Activity_resume
     Java_to_holepunch_bare_Activity_setup
     Java_to_holepunch_bare_Activity_suspend

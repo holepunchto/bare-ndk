@@ -1,13 +1,20 @@
 package to.holepunch.bare;
 
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.Window;
 
 public final class Activity extends android.app.Activity {
+  public static final int EVENT_CONFIGURATION_CHANGED = 1;
+
   static {
     System.loadLibrary("bare");
   }
+
+  // Checked here, so an activity that nobody listens to never calls into
+  // native code, whose methods only exist once bare-ndk is loaded.
+  private int events;
 
   private native void
   setup(Bundle state, AssetManager assets, String cache);
@@ -20,6 +27,14 @@ public final class Activity extends android.app.Activity {
 
   private native void
   resume();
+
+  private native void
+  onConfiguration();
+
+  public void
+  setEvents(int events) {
+    this.events = events;
+  }
 
   @Override
   protected void
@@ -44,6 +59,16 @@ public final class Activity extends android.app.Activity {
     teardown();
 
     System.exit(0);
+  }
+
+  // A view only hears of a change while it is attached, so one made during a
+  // change misses it. The activity hears of every change.
+  @Override
+  public void
+  onConfigurationChanged(Configuration configuration) {
+    super.onConfigurationChanged(configuration);
+
+    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration();
   }
 
   protected void

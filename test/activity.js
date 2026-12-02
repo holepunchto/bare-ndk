@@ -3,7 +3,7 @@ const { afterAnimationFrame } = require('bare-animation-frame')
 const {
   Activity,
   DisplayMetrics,
-  EditField,
+  EditText,
   FrameGroup,
   Resources,
   UiModeManager,
@@ -50,9 +50,9 @@ test('keeps the resources wrapper', (t) => {
 })
 
 test('reads a colour from the theme', (t) => {
-  const color = Activity.themeColor('colorBackground')
+  const { data } = Activity.theme.resolveAttribute('colorBackground')
 
-  t.equal(color >>> 24, 0xff)
+  t.equal(data >>> 24, 0xff)
 })
 
 test('reports the insets once attached', async (t) => {
@@ -77,7 +77,7 @@ test('reports the insets once attached', async (t) => {
 })
 
 test('shows and hides the keyboard', async (t) => {
-  const field = new EditField()
+  const field = new EditText()
   const group = await mount(t, field)
   const controller = field.windowInsetsController
   const { IME } = WindowInsets.TYPE
@@ -136,4 +136,97 @@ test('switches between light and dark mode', async (t) => {
   await change
 
   t.equal(night(), original, 'follows the system')
+})
+
+test('applies a theme and rebases it after a night mode change', async (t) => {
+  const { MASK, YES } = Resources.UI_MODE_NIGHT
+  const { MODE_NIGHT } = UiModeManager
+
+  const background = () => Activity.theme.resolveAttribute('colorBackground').data
+  const changed = () => new Promise((resolve) => Activity.once('configurationChanged', resolve))
+
+  t.teardown(() => Activity.setTheme('Theme_DeviceDefault_Light_DarkActionBar'))
+
+  Activity.setTheme('Theme_DeviceDefault_Light')
+
+  const light = background()
+
+  t.ok(Activity.setTheme('Theme_DeviceDefault') === Activity, 'returns the activity')
+  t.notEqual(background(), light, 'a dark theme')
+
+  Activity.setTheme('Theme_DeviceDefault_DayNight')
+
+  const before = background()
+  const dark = (Activity.resources.configuration.uiMode & MASK) !== YES
+
+  let change = changed()
+
+  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+
+  await change
+
+  Activity.theme.rebase()
+
+  t.notEqual(background(), before, 'follows the night mode')
+
+  change = changed()
+
+  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+
+  await change
+})
+
+test('the activity reports a night mode change without a view', async (t) => {
+  const { MASK, YES, NO } = Resources.UI_MODE_NIGHT
+  const { MODE_NIGHT } = UiModeManager
+
+  const night = () => Activity.resources.configuration.uiMode & MASK
+  const changed = () => new Promise((resolve) => Activity.once('configurationChanged', resolve))
+
+  const original = night()
+  const dark = original !== YES
+
+  let change = changed()
+
+  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+
+  await change
+
+  t.equal(night(), dark ? YES : NO, 'switched')
+
+  change = changed()
+
+  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+
+  await change
+
+  t.equal(night(), original, 'follows the system')
+})
+
+test('a timer set from a Java callback fires on time', async (t) => {
+  const { MASK, YES } = Resources.UI_MODE_NIGHT
+  const { MODE_NIGHT } = UiModeManager
+
+  const dark = (Activity.resources.configuration.uiMode & MASK) !== YES
+
+  // The event arrives from the looper, outside of the loop of the runtime.
+  const change = new Promise((resolve) => Activity.once('configurationChanged', resolve))
+
+  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+
+  await change
+
+  const start = Date.now()
+
+  await new Promise((resolve) => setTimeout(resolve, 100))
+
+  const elapsed = Date.now() - start
+
+  const restored = new Promise((resolve) => Activity.once('configurationChanged', resolve))
+
+  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+
+  await restored
+
+  t.ok(elapsed < 1000, `fired after ${elapsed} ms`)
 })

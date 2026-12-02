@@ -117,26 +117,26 @@ test('sets the look of a view', (t) => {
   const group = new FrameGroup()
 
   t.equal(group.background, null, 'no background')
-  t.equal(group.visible, true, 'visible')
+  t.equal(group.visibility, View.VISIBLE, 'visible')
   t.equal(group.alpha, 1, 'opaque')
 
   group.alpha = 0.5
-  group.visible = false
+  group.visibility = View.GONE
   group.elevation = 4
   group.outlineAmbientShadowColor = 0xff102030
   group.outlineSpotShadowColor = 0xff405060
   group.clipToOutline = true
   group.clipChildren = false
-  group.defaultFocusHighlight = false
+  group.defaultFocusHighlightEnabled = false
 
   t.equal(group.alpha, 0.5, 'alpha')
-  t.equal(group.visible, false, 'hidden')
+  t.equal(group.visibility, View.GONE, 'gone')
   t.equal(group.elevation, 4, 'elevation')
   t.equal(group.outlineAmbientShadowColor >>> 0, 0xff102030, 'ambient shadow')
   t.equal(group.outlineSpotShadowColor >>> 0, 0xff405060, 'spot shadow')
   t.equal(group.clipToOutline, true, 'clipped to the outline')
   t.equal(group.clipChildren, false, 'children not clipped')
-  t.equal(group.defaultFocusHighlight, false, 'no focus highlight')
+  t.equal(group.defaultFocusHighlightEnabled, false, 'no focus highlight')
 })
 
 test('keeps the background wrapper', (t) => {

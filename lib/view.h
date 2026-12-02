@@ -2,9 +2,9 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
 #include "bridging.h"
 
@@ -184,10 +184,8 @@ bare_ndk_view_height(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
-// The highlight Android draws over a focused view whose background has no
-// focused state.
 static js_value_t *
-bare_ndk_view_default_focus_highlight(js_env_t *env, js_callback_info_t *info) {
+bare_ndk_view_default_focus_highlight_enabled(js_env_t *env, js_callback_info_t *info) {
   int err;
 
   bare_ndk_state_t *state;
@@ -219,45 +217,6 @@ bare_ndk_view_default_focus_highlight(js_env_t *env, js_callback_info_t *info) {
   assert(err == 0);
 
   view.get_class().get_method<void(bool)>("setDefaultFocusHighlightEnabled")(view, enabled);
-
-  return nullptr;
-}
-
-// Shown or hidden, but never gone, because a gone view is left out of layout
-// and the frame it was given belongs to the layout.
-static js_value_t *
-bare_ndk_view_visible(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  java_object_t<"android/view/View"> view;
-  err = bare_ndk__read_object(env, state, argv[0], "view", &view);
-  if (err < 0) return nullptr;
-
-  if (argc == 1) {
-    js_value_t *result;
-    err = js_get_boolean(env, view.get_class().get_method<int32_t()>("getVisibility")(view) == 0, &result);
-    assert(err == 0);
-
-    return result;
-  }
-
-  bool visible;
-  err = js_get_value(env, js_boolean_t(argv[1]), visible);
-  assert(err == 0);
-
-  view.get_class().get_method<void(int32_t)>("setVisibility")(view, visible ? 0 : 4);
 
   return nullptr;
 }
@@ -719,4 +678,140 @@ V(elevation, "setElevation", "getElevation")
 
 V(outline_ambient_shadow_color, "setOutlineAmbientShadowColor", "getOutlineAmbientShadowColor")
 V(outline_spot_shadow_color, "setOutlineSpotShadowColor", "getOutlineSpotShadowColor")
+V(visibility, "setVisibility", "getVisibility")
 #undef V
+
+static js_value_t *
+bare_ndk_view_measure(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 3;
+  js_value_t *argv[3];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 3);
+
+  java_object_t<"android/view/View"> view;
+  err = bare_ndk__read_object(env, state, argv[0], "view", &view);
+  if (err < 0) return nullptr;
+
+  int32_t width;
+  err = js_get_value(env, js_number_t(argv[1]), width);
+  assert(err == 0);
+
+  int32_t height;
+  err = js_get_value(env, js_number_t(argv[2]), height);
+  assert(err == 0);
+
+  view.get_class().get_method<void(int32_t, int32_t)>("measure")(view, width, height);
+
+  return nullptr;
+}
+
+#define V(name, getter) \
+  static js_value_t * \
+  bare_ndk_view_##name(js_env_t *env, js_callback_info_t *info) { \
+    int err; \
+\
+    size_t argc = 1; \
+    js_value_t *argv[1]; \
+\
+    bare_ndk_state_t *state; \
+    err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state); \
+    assert(err == 0); \
+\
+    assert(argc == 1); \
+\
+    java_object_t<"android/view/View"> view; \
+    err = bare_ndk__read_object(env, state, argv[0], "view", &view); \
+    if (err < 0) return nullptr; \
+\
+    js_value_t *result; \
+    err = js_create_int32(env, view.get_class().get_method<int32_t()>(getter)(view), &result); \
+    assert(err == 0); \
+\
+    return result; \
+  }
+
+V(measured_width, "getMeasuredWidth")
+V(measured_height, "getMeasuredHeight")
+#undef V
+
+#define V(name, method) \
+  static js_value_t * \
+  bare_ndk_view_##name(js_env_t *env, js_callback_info_t *info) { \
+    int err; \
+\
+    size_t argc = 1; \
+    js_value_t *argv[1]; \
+\
+    bare_ndk_state_t *state; \
+    err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state); \
+    assert(err == 0); \
+\
+    assert(argc == 1); \
+\
+    java_object_t<"android/view/View"> view; \
+    err = bare_ndk__read_object(env, state, argv[0], "view", &view); \
+    if (err < 0) return nullptr; \
+\
+    view.get_class().get_method<void()>(method)(view); \
+\
+    return nullptr; \
+  }
+
+V(refresh_drawable_state, "refreshDrawableState")
+V(jump_drawables_to_current_state, "jumpDrawablesToCurrentState")
+#undef V
+
+static js_value_t *
+bare_ndk_view_make_measure_spec(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  int32_t size;
+  err = js_get_value(env, js_number_t(argv[0]), size);
+  assert(err == 0);
+
+  int32_t mode;
+  err = js_get_value(env, js_number_t(argv[1]), mode);
+  assert(err == 0);
+
+  JNIEnv *jni = bare_jni_env();
+
+  auto type = java_class_t<"android/view/View$MeasureSpec">(jni, bare_ndk__class<"android/view/View$MeasureSpec">(jni));
+
+  js_value_t *result;
+  err = js_create_int32(env, type.get_static_method<int32_t(int32_t, int32_t)>("makeMeasureSpec")(size, mode), &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static int32_t
+bare_ndk__measure_spec_constant(const char *name) {
+  JNIEnv *jni = bare_jni_env();
+
+  auto type = java_class_t<"android/view/View$MeasureSpec">(jni, bare_ndk__class<"android/view/View$MeasureSpec">(jni));
+
+  return type.get_static_field<int32_t>(name).get();
+}
+
+static int32_t
+bare_ndk__view_constant(const char *name) {
+  JNIEnv *jni = bare_jni_env();
+
+  auto type = java_class_t<"android/view/View">(jni, bare_ndk__class<"android/view/View">(jni));
+
+  return type.get_static_field<int32_t>(name).get();
+}

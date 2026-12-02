@@ -26,7 +26,7 @@ root.on('sizeChanged', (width, height) => {
   root.setFrame(label, 0, 0, width, height)
 })
 
-Activity.contentView(root)
+Activity.setContentView(root)
 ```
 
 Build the app with `bare-build` and this runtime:
@@ -35,7 +35,7 @@ Build the app with `bare-build` and this runtime:
 bare-build --host android-arm64 --runtime bare-ndk/runtime --identifier com.example.hello index.js
 ```
 
-Lengths are in physical pixels, and colours are ARGB numbers, such as `0xff0000ff` for blue. Objects that have events, such as frame groups, edit fields and switches, emit them as ordinary events. Android is only asked to report an event while something listens to it.
+Lengths are in physical pixels, and colours are ARGB numbers, such as `0xff0000ff` for blue. Objects that have events, such as frame groups, `EditText` and `Switch`, emit them as ordinary events. Android is only asked to report an event while something listens to it.
 
 ## License
 

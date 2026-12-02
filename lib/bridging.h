@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assert.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
 #include <stdint.h>
 #include <string>
@@ -81,10 +81,6 @@ bare_ndk_state_create(js_env_t *env, js_value_t *exports) {
   return state;
 }
 
-// Defined by the runtime. See `lib/runtime.cc`.
-extern "C" void
-bare_native_wake(void);
-
 // `FindClass` cannot see the app's own classes from native code, so every class
 // comes from the class loader of the activity thread. Each instantiation looks
 // a class up once.
@@ -130,9 +126,65 @@ bare_ndk__tag(js_env_t *env, bare_ndk_state_t *state, const java_object_t<N> &ob
   return result;
 }
 
-// Emit an edit as it happens, as the range it replaces and the new text.
+template <java_class_name_t N>
+static js_value_t *
+bare_ndk__tag_or_null(js_env_t *env, bare_ndk_state_t *state, const java_object_t<N> &object) {
+  int err;
+
+  if (static_cast<jobject>(object) != nullptr) return bare_ndk__tag(env, state, object);
+
+  js_value_t *result;
+  err = js_get_null(env, &result);
+  assert(err == 0);
+
+  return result;
+}
+
+// A property of a `C` that holds a `T` or `null`, read with `getter` and written
+// with `setter`.
+template <java_class_name_t C, java_class_name_t T>
+static js_value_t *
+bare_ndk__object_property(js_env_t *env, js_callback_info_t *info, const char *getter, const char *setter) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 1 || argc == 2);
+
+  java_object_t<C> object;
+  err = bare_ndk__read_object(env, state, argv[0], "object", &object);
+  if (err < 0) return nullptr;
+
+  if (argc == 1) {
+    auto value = object.get_class().template get_method<java_object_t<T>()>(getter)(object);
+
+    return bare_ndk__tag_or_null(env, state, value);
+  }
+
+  java_object_t<T> value;
+
+  js_value_type_t type;
+  err = js_typeof(env, argv[1], &type);
+  assert(err == 0);
+
+  if (type != js_null) {
+    err = bare_ndk__read_object(env, state, argv[1], "value", &value);
+    if (err < 0) return nullptr;
+  }
+
+  object.get_class().template get_method<void(java_object_t<T>)>(setter)(object, value);
+
+  return nullptr;
+}
+
+// Emit `event` with `text` followed by `args`.
 static void
-bare_ndk__emit_replacement(jobject object, const char *event, const std::string &text, int32_t start, int32_t end) {
+bare_ndk__emit_text(jobject object, const char *event, const std::string &text, size_t argc, const int32_t args[]) {
   int err;
 
   bare_ndk_state_t *state = bare_ndk__state(object);
@@ -152,7 +204,9 @@ bare_ndk__emit_replacement(jobject object, const char *event, const std::string 
     err = js_get_named_property(env, wrapper, "emit", &emit);
     assert(err == 0);
 
-    js_value_t *argv[4];
+    js_value_t *argv[8];
+
+    assert(argc + 2 <= 8);
 
     err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(event), (size_t) -1, &argv[0]);
     assert(err == 0);
@@ -160,20 +214,17 @@ bare_ndk__emit_replacement(jobject object, const char *event, const std::string 
     err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(text.c_str()), text.size(), &argv[1]);
     assert(err == 0);
 
-    err = js_create_int32(env, start, &argv[2]);
-    assert(err == 0);
+    for (size_t i = 0; i < argc; i++) {
+      err = js_create_int32(env, args[i], &argv[i + 2]);
+      assert(err == 0);
+    }
 
-    err = js_create_int32(env, end, &argv[3]);
-    assert(err == 0);
-
-    err = js_call_function(env, wrapper, emit, 4, argv, nullptr);
+    err = js_call_function(env, wrapper, emit, argc + 2, argv, nullptr);
     assert(err == 0 || err == js_pending_exception);
   }
 
   err = js_close_handle_scope(env, scope);
   assert(err == 0);
-
-  bare_native_wake();
 }
 
 static void
@@ -215,6 +266,4 @@ bare_ndk__emit(jobject object, const char *event, size_t argc, const double args
 
   err = js_close_handle_scope(env, scope);
   assert(err == 0);
-
-  bare_native_wake();
 }
