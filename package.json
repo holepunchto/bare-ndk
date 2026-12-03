@@ -41,6 +41,7 @@
   },
   "homepage": "https://github.com/holepunchto/bare-ndk#readme",
   "dependencies": {
+    "bare-events": "^2.10.3",
     "bare-jni-registry": "^0.1.0",
     "require-asset": "^1.1.0"
   },
@@ -48,10 +49,8 @@
     "bare-build": "^1.0.0"
   },
   "devDependencies": {
-    "bare-animation-frame": "^0.1.0",
     "bare-native-test": "^0.1.2",
     "bare-ndk": "file:.",
-    "bare-pointer": "^0.1.0",
     "bare-tap": "^1.1.0",
     "cmake-android": "^0.1.2",
     "cmake-bare": "^1.18.0",

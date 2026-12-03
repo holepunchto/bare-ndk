@@ -9,15 +9,15 @@ npm i bare-ndk
 ## Usage
 
 ```js
-const { Activity, FrameGroup, TextView } = require('bare-ndk')
+const { Activity, FrameGroup, Gravity, TextView } = require('bare-ndk')
 
 const root = new FrameGroup()
 
 const label = new TextView()
 
-label.text = 'Hello'
-label.textSize = 48
-label.gravity = TextView.GRAVITY.CENTER_HORIZONTAL | TextView.GRAVITY.CENTER_VERTICAL
+label.setText('Hello')
+label.setTextSize(24)
+label.setGravity(Gravity.CENTER)
 
 root.addView(label)
 
@@ -26,7 +26,7 @@ root.on('sizeChanged', (width, height) => {
   root.setFrame(label, 0, 0, width, height)
 })
 
-Activity.contentView(root)
+Activity.setContentView(root)
 ```
 
 Build the app with `bare-build` and this runtime:
@@ -35,7 +35,11 @@ Build the app with `bare-build` and this runtime:
 bare-build --host android-arm64 --runtime bare-ndk/runtime --identifier com.example.hello index.js
 ```
 
-Lengths are in physical pixels, and colours are ARGB numbers, such as `0xff0000ff` for blue. Objects that have events, such as frame groups, edit fields and switches, emit them as ordinary events. Android is only asked to report an event while something listens to it.
+Lengths are in physical pixels, unless Android's own method takes another unit, as `setTextSize()` does. Colours are ARGB numbers, such as `0xff0000ff` for blue. Objects that have events, such as frame groups, `EditText` and `Switch`, emit them as ordinary events. Android is only asked to report an event while something listens to it.
+
+## Conventions
+
+How Android's API is translated to JavaScript, and where it diverges, is described in [`docs/conventions.md`](docs/conventions.md).
 
 ## License
 

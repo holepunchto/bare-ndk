@@ -2,6 +2,7 @@ package to.holepunch.bare.ndk;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.view.MotionEvent;
 import android.view.WindowInsets;
 import android.view.View;
@@ -9,10 +10,10 @@ import android.view.ViewGroup;
 
 // Every frame is already worked out, so this group places each child where it
 // was told and measures it at that size.
-public final class FrameGroup extends ViewGroup {
+public final class FrameGroup extends ViewGroup implements Observable {
   public static final int EVENT_SIZE_CHANGED = 1;
 
-  public static final int EVENT_INSETS_CHANGED = 32;
+  public static final int EVENT_APPLY_WINDOW_INSETS = 32;
 
   public static final int EVENT_CONFIGURATION_CHANGED = 64;
 
@@ -23,41 +24,38 @@ public final class FrameGroup extends ViewGroup {
 
   private static final int EVENT_TOUCH = EVENT_DOWN | EVENT_MOVE | EVENT_UP | EVENT_CANCEL;
 
-  // Checked here, so a group that nobody listens to never calls into native
-  // code.
   private int events;
 
   public FrameGroup(Context context) {
     super(context);
   }
 
+  @Override
   public void
   setEvents(int events) {
     this.events = events;
   }
 
   private native void
-  onResize(int width, int height);
+  onResize(int width, int height, int oldWidth, int oldHeight);
 
   private native void
   onTouch(int event, float x, float y, int pointer);
 
-  // Android stops sending a gesture to a view that ignored its first event, so
-  // a listener for any part of a gesture has to claim the press.
   private native void
-  onInsets();
+  onInsets(WindowInsets insets);
 
   // The manifest keeps the activity alive when the configuration changes, so
   // this is where switching to dark mode arrives.
   private native void
-  onConfiguration();
+  onConfiguration(Configuration configuration);
 
   @Override
   public void
   onConfigurationChanged(Configuration configuration) {
     super.onConfigurationChanged(configuration);
 
-    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration();
+    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration(configuration);
   }
 
   // The keyboard does not always resize the window, so what it covers arrives
@@ -65,7 +63,7 @@ public final class FrameGroup extends ViewGroup {
   @Override
   public WindowInsets
   onApplyWindowInsets(WindowInsets insets) {
-    if ((events & EVENT_INSETS_CHANGED) != 0) onInsets();
+    if ((events & EVENT_APPLY_WINDOW_INSETS) != 0) onInsets(insets);
 
     return super.onApplyWindowInsets(insets);
   }
@@ -97,6 +95,8 @@ public final class FrameGroup extends ViewGroup {
       return super.onTouchEvent(motion);
     }
 
+    // Android stops sending a gesture to a view that ignored its first event,
+    // so a listener for any part of a gesture has to claim the press.
     if ((events & event) == 0) return true;
 
     // A move carries every pointer, while the other actions name the one that
@@ -116,10 +116,18 @@ public final class FrameGroup extends ViewGroup {
 
   @Override
   protected void
+  onFocusChanged(boolean focused, int direction, Rect previous) {
+    super.onFocusChanged(focused, direction, previous);
+
+    ViewEvents.focusChanged(events, this, focused, direction, previous);
+  }
+
+  @Override
+  protected void
   onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
     super.onSizeChanged(width, height, oldWidth, oldHeight);
 
-    if ((events & EVENT_SIZE_CHANGED) != 0) onResize(width, height);
+    if ((events & EVENT_SIZE_CHANGED) != 0) onResize(width, height, oldWidth, oldHeight);
   }
 
   public static final class Frame extends ViewGroup.LayoutParams {

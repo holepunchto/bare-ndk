@@ -1,17 +1,14 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const { FrameGroup, MotionEvent, SystemClock, Toggle } = require('..')
-const { mount } = require('./helpers')
-
-const { ACTION } = MotionEvent
+const { FrameGroup, MotionEvent, SystemClock, Switch } = require('..')
+const { afterAnimationFrame, measure, mount } = require('./helpers')
 
 function tap(view, x, y) {
   const time = SystemClock.uptimeMillis()
 
   const handled = []
 
-  for (const action of [ACTION.DOWN, ACTION.UP]) {
-    const event = MotionEvent.obtain(time, time, action, x, y)
+  for (const action of [MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP]) {
+    const event = MotionEvent.obtain(time, time, action, x, y, 0)
 
     handled.push(view.dispatchTouchEvent(event))
 
@@ -32,17 +29,17 @@ test('the uptime clock moves forward', async (t) => {
 test('obtains an event', (t) => {
   const time = SystemClock.uptimeMillis()
 
-  const event = MotionEvent.obtain(time - 10, time, ACTION.MOVE, 12.5, 34)
+  const event = MotionEvent.obtain(time - 10, time, MotionEvent.ACTION_MOVE, 12.5, 34, 0)
 
   t.deepStrictEqual(
     {
-      action: event.action,
-      x: event.x,
-      y: event.y,
-      downTime: event.downTime,
-      eventTime: event.eventTime
+      action: event.getAction(),
+      x: event.getX(),
+      y: event.getY(),
+      downTime: event.getDownTime(),
+      eventTime: event.getEventTime()
     },
-    { action: ACTION.MOVE, x: 12.5, y: 34, downTime: time - 10, eventTime: time }
+    { action: MotionEvent.ACTION_MOVE, x: 12.5, y: 34, downTime: time - 10, eventTime: time }
   )
 
   event.recycle()
@@ -79,9 +76,9 @@ test('a touch outside every child is not handled', async (t) => {
 
 test('tapping a switch toggles it', async (t) => {
   const group = new FrameGroup()
-  const toggle = new Toggle()
+  const toggle = new Switch()
 
-  const { width, height } = toggle.naturalSize
+  const { width, height } = measure(toggle)
 
   group.addView(toggle)
   group.setFrame(toggle, 0, 0, width, height)
@@ -93,5 +90,5 @@ test('tapping a switch toggles it', async (t) => {
   // A click is posted to the next turn of the looper.
   await afterAnimationFrame()
 
-  t.equal(toggle.checked, true)
+  t.equal(toggle.isChecked(), true)
 })

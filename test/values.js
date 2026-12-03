@@ -1,17 +1,17 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const {
-  Activity,
+  AlertDialog,
   BitmapFactory,
+  ColorStateList,
   Choreographer,
   ClipData,
   ClipboardManager,
-  Dialog,
   FrameCallback,
   ImageView,
+  TextView,
   WebView
 } = require('..')
-const { mount } = require('./helpers')
+const { afterAnimationFrame, mount } = require('./helpers')
 
 const fixture = require.asset('./fixtures/image.png', __filename)
 
@@ -59,16 +59,22 @@ test('takes back a frame callback', async (t) => {
 })
 
 test('puts text on the clipboard', (t) => {
-  ClipboardManager.setPrimaryClip(ClipData.newPlainText('Test', 'Grüße 👋'))
+  const clip = ClipData.newPlainText('Test', 'Grüße 👋')
+
+  t.ok(ClipboardManager.setPrimaryClip(clip) === ClipboardManager, 'returns the manager')
 
   t.ok(ClipboardManager.hasPrimaryClip(), 'has a clip')
 
-  const clip = ClipboardManager.getPrimaryClip()
+  const primary = ClipboardManager.getPrimaryClip()
 
-  t.equal(clip.itemCount, 1, 'one item')
-  t.equal(clip.getItemAt(0).coerceToText(Activity), 'Grüße 👋', 'the text')
+  t.equal(primary.getItemCount(), 1, 'one item')
+  t.equal(primary.getItemAt(0).coerceToText(), 'Grüße 👋', 'the text')
 
-  ClipboardManager.clearPrimaryClip()
+  const unlabelled = ClipData.newPlainText(null, 'Hello')
+
+  t.equal(unlabelled.getItemAt(0).coerceToText(), 'Hello', 'without a label')
+
+  t.ok(ClipboardManager.clearPrimaryClip() === ClipboardManager, 'returns the manager')
 
   t.notOk(ClipboardManager.hasPrimaryClip(), 'cleared')
 })
@@ -76,76 +82,127 @@ test('puts text on the clipboard', (t) => {
 test('decodes an image file', (t) => {
   const bitmap = BitmapFactory.decodeFile(fixture)
 
-  t.equal(bitmap.width, 40, 'width')
-  t.equal(bitmap.height, 20, 'height')
+  t.equal(bitmap.getWidth(), 40, 'width')
+  t.equal(bitmap.getHeight(), 20, 'height')
 
-  bitmap.density = 320
+  bitmap.setDensity(320)
 
-  t.equal(bitmap.density, 320, 'density')
+  t.equal(bitmap.getDensity(), 320, 'density')
   t.equal(BitmapFactory.decodeFile('/missing.png'), null, 'a missing file')
 })
 
 test('shows a bitmap', async (t) => {
   const view = new ImageView()
 
-  t.equal(view.scaleType, ImageView.SCALE_TYPE.FIT_CENTER, 'fits by default')
+  t.equal(view.getScaleType(), ImageView.ScaleType.FIT_CENTER, 'fits by default')
 
-  view.scaleType = ImageView.SCALE_TYPE.CENTER_CROP
-  view.imageTint = 0xffff0000
-  view.imageTint = null
+  view.setScaleType(ImageView.ScaleType.CENTER_CROP)
+  view.setImageTintList(ColorStateList.valueOf(0xffff0000))
+
+  t.equal(view.getImageTintList().getDefaultColor(), 0xffff0000 | 0, 'tinted')
+
+  view.setImageTintList(null)
+
+  t.equal(view.getImageTintList(), null, 'tint cleared')
+
   view.setImageBitmap(BitmapFactory.decodeFile(fixture))
 
   await mount(t, view)
 
-  t.equal(view.scaleType, ImageView.SCALE_TYPE.CENTER_CROP, 'scale type')
+  t.equal(view.getScaleType(), ImageView.ScaleType.CENTER_CROP, 'scale type')
 
   t.ok(view.setImageBitmap(null) === view, 'cleared')
 })
 
 test('sets the settings of a web view', (t) => {
   const view = new WebView()
-  const settings = view.settings
+  const settings = view.getSettings()
 
-  t.ok(view.settings === settings, 'same settings wrapper')
-  t.ok(settings.userAgentString.length > 0, 'a user agent')
+  t.ok(view.getSettings() === settings, 'same settings wrapper')
+  const agent = settings.getUserAgentString()
 
-  settings.javaScriptEnabled = true
-  settings.domStorageEnabled = true
-  settings.userAgentString = 'Test'
+  t.ok(agent.length > 0, 'a user agent')
 
-  t.equal(settings.javaScriptEnabled, true, 'JavaScript')
-  t.equal(settings.domStorageEnabled, true, 'DOM storage')
-  t.equal(settings.userAgentString, 'Test', 'user agent')
+  settings.setJavaScriptEnabled(true)
+  settings.setDomStorageEnabled(true)
+  settings.setUserAgentString('Test')
+
+  t.equal(settings.getJavaScriptEnabled(), true, 'JavaScript')
+  t.equal(settings.getDomStorageEnabled(), true, 'DOM storage')
+  t.equal(settings.getUserAgentString(), 'Test', 'user agent')
+
+  settings.setUserAgentString(null)
+
+  t.equal(settings.getUserAgentString(), agent, 'back to the default user agent')
 })
 
 test('loads a page into a web view', async (t) => {
   const view = new WebView()
 
-  t.ok(WebView.debuggingEnabled() === WebView, 'returns the class')
+  t.ok(WebView.setWebContentsDebuggingEnabled(true) === WebView, 'returns the class')
 
-  view.loadData('<p>Hello</p>')
-  view.loadDataWithBaseURL('https://example.com/', '<p>Hello</p>')
-  view.loadURL('about:blank')
+  view.loadData('<p>Hello</p>', 'text/html', 'utf-8')
+  view.loadDataWithBaseURL('https://example.com/', '<p>Hello</p>', null, null, null)
+  view.loadUrl('about:blank')
 
   await mount(t, view)
 
-  t.equal(view.width, 400)
+  t.equal(view.getWidth(), 400)
 })
 
 test('shows and cancels a dialog', async (t) => {
-  const dialog = new Dialog({
-    title: 'Title',
-    message: 'Message',
-    positive: 'OK',
-    negative: 'Cancel'
-  })
+  const dialog = new AlertDialog.Builder()
+    .setTitle('Title')
+    .setMessage('Message')
+    .setPositiveButton('OK')
+    .setNegativeButton('Cancel')
+    .create()
 
-  const response = new Promise((resolve) => dialog.once('response', resolve))
+  const cancelled = new Promise((resolve) => dialog.once('cancel', resolve))
 
   t.ok(dialog.show() === dialog, 'returns the dialog')
 
   await afterAnimationFrame()
 
   t.ok(dialog.cancel() === dialog, 'returns the dialog')
-  t.equal(await response, Dialog.BUTTON.DISMISSED, 'dismissed')
+
+  await cancelled
+
+  t.pass('cancelled')
+})
+
+test('dismisses a dialog without cancelling it', async (t) => {
+  const dialog = new AlertDialog.Builder()
+    .setTitle(null)
+    .setMessage(null)
+    .setPositiveButton('OK')
+    .create()
+
+  let cancels = 0
+
+  dialog.on('cancel', () => cancels++)
+
+  dialog.show()
+
+  await afterAnimationFrame()
+
+  t.ok(dialog.dismiss() === dialog, 'returns the dialog')
+
+  await afterAnimationFrame()
+
+  t.equal(cancels, 0, 'not cancelled')
+})
+
+test('rejects a constant name that Android does not have', (t) => {
+  t.throws(() => new ImageView().setScaleType('NONEXISTENT'), TypeError)
+  t.throws(() => new TextView().setEllipsize('NONEXISTENT'), TypeError)
+})
+
+test('rejects a constant name with a NUL', (t) => {
+  t.throws(() => {
+    new ImageView().setScaleType('CENTER\0_CROP')
+  }, TypeError)
+  t.throws(() => {
+    new TextView().setEllipsize('END\0')
+  }, TypeError)
 })

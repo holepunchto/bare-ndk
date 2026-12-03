@@ -5,7 +5,7 @@ import NDKObject = require('./object')
 interface NDKTypefaceSpan extends NDKObject {}
 
 declare class NDKTypefaceSpan {
-  constructor(opts: { typeface: Wrapper })
+  constructor(typeface: Wrapper)
 }
 
 export = NDKTypefaceSpan

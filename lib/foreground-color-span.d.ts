@@ -4,7 +4,7 @@ import NDKObject = require('./object')
 interface NDKForegroundColorSpan extends NDKObject {}
 
 declare class NDKForegroundColorSpan {
-  constructor(opts?: { color?: number })
+  constructor(color: number)
 }
 
 export = NDKForegroundColorSpan

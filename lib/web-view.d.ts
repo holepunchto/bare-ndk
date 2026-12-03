@@ -3,23 +3,26 @@ import NDKWebSettings = require('./web-settings')
 
 /** A view that shows web content, as an `android.webkit.WebView`. */
 interface NDKWebView extends NDKView {
-  readonly settings: NDKWebSettings
+  getSettings(): NDKWebSettings
 
-  loadURL(url: string): this
-
-  /** Load `data` as the page. `mimeType` defaults to `text/html` and `encoding` to `utf-8`. */
-  loadData(data: string, mimeType?: string, encoding?: string): this
+  loadUrl(url: string): this
 
   /**
-   * Load `data` as the page, with relative links resolving against `baseURL`. `historyURL`, which
-   * defaults to `baseURL`, is what going back returns to.
+   * Load `data` as the page. A `null` `mimeType` means `text/html`. An `encoding` of `base64`
+   * means `data` is in Base64, and any other means it is percent-encoded.
+   */
+  loadData(data: string, mimeType: string | null, encoding: string | null): this
+
+  /**
+   * Load `data` as the page, with relative links resolving against `baseURL`, or `about:blank`
+   * when `null`. `historyURL` is what going back returns to.
    */
   loadDataWithBaseURL(
-    baseURL: string,
+    baseURL: string | null,
     data: string,
-    mimeType?: string,
-    encoding?: string,
-    historyURL?: string
+    mimeType: string | null,
+    encoding: string | null,
+    historyURL: string | null
   ): this
 }
 
@@ -27,7 +30,7 @@ declare class NDKWebView {
   constructor()
 
   /** Let Chrome's DevTools inspect every web view in the app. */
-  static debuggingEnabled(enabled?: boolean): typeof NDKWebView
+  static setWebContentsDebuggingEnabled(enabled: boolean): typeof NDKWebView
 }
 
 export = NDKWebView

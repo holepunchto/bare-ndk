@@ -2,9 +2,9 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
 #include "bridging.h"
 
@@ -19,48 +19,11 @@ bare_ndk__window_insets_type(const char *name) {
   return type.get_static_method<int32_t()>(name)();
 }
 
-static js_value_t *
-bare_ndk_window_insets_insets(js_env_t *env, js_callback_info_t *info) {
-  int err;
+static void
+bare_ndk_window_insets_exports(js_env_t *env, js_object_t exports) {
+  BARE_NDK_EXPORT("windowInsetsGetInsets", bare_ndk__method<"android/view/WindowInsets", "getInsets", java_object_t<"android/graphics/Insets">(int32_t)>)
 
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  java_object_t<"android/view/WindowInsets"> insets;
-  err = bare_ndk__read_object(env, state, argv[0], "insets", &insets);
-  if (err < 0) return nullptr;
-
-  int32_t mask;
-  err = js_get_value(env, js_number_t(argv[1]), mask);
-  assert(err == 0);
-
-  auto get_insets = insets.get_class().get_method<java_object_t<"android/graphics/Insets">(int32_t)>("getInsets");
-
-  auto edges = get_insets(insets, mask);
-
-  auto type = edges.get_class();
-
-  js_value_t *result;
-  err = js_create_object(env, &result);
-  assert(err == 0);
-
-  for (auto name : {"top", "right", "bottom", "left"}) {
-    js_value_t *value;
-    err = js_create_int32(env, edges.get(type.get_field<int32_t>(name)), &value);
-    assert(err == 0);
-
-    err = js_set_named_property(env, result, name, value);
-    assert(err == 0);
-  }
-
-  return result;
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_SYSTEM_BARS", bare_ndk__window_insets_type("systemBars"))
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_DISPLAY_CUTOUT", bare_ndk__window_insets_type("displayCutout"))
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_IME", bare_ndk__window_insets_type("ime"))
 }

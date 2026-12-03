@@ -5,10 +5,10 @@ import NDKObject = require('./object')
  * way works without knowing which view showed it.
  */
 interface NDKWindowInsetsController extends NDKObject {
-  /** Show the parts named by `types`, `NDKWindowInsets.TYPE` flags combined with `|`. */
+  /** Show the parts named by `types`, `NDKWindowInsets.Type` flags combined with `|`. */
   show(types: number): this
 
-  /** Hide the parts named by `types`, `NDKWindowInsets.TYPE` flags combined with `|`. */
+  /** Hide the parts named by `types`, `NDKWindowInsets.Type` flags combined with `|`. */
   hide(types: number): this
 }
 

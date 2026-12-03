@@ -5,7 +5,7 @@ interface NDKLetterSpacingSpan extends NDKObject {}
 
 declare class NDKLetterSpacingSpan {
   /** `spacing` is the extra space between characters, in pixels. */
-  constructor(opts?: { spacing?: number })
+  constructor(spacing: number)
 }
 
 export = NDKLetterSpacingSpan

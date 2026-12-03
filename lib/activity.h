@@ -2,122 +2,52 @@
 
 #include <assert.h>
 #include <bare.h>
-#include <jnitl.h>
+#include <jnitl/std.h>
 #include <js.h>
-#include <jstl.h>
+#include <jstl/std.h>
 
-#include <android/native_activity.h>
+#include <string>
+#include <variant>
 
 #include "bridging.h"
 
-extern ANativeActivity *bare_native_activity;
+// Matches `Activity`, which is where the mask is checked.
+enum {
+  bare_ndk_activity_event_configuration_changed = 1 << 0,
+};
 
-static js_value_t *
-bare_ndk_activity_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  auto activity = java_object_t<"android/app/Activity">(bare_jni_env(), bare_native_activity->clazz);
-
-  return bare_ndk__tag(env, state, activity);
+static void
+bare_ndk_activity__on_configuration(java_env_t env, java_object_t<"to/holepunch/bare/Activity"> receiver, java_object_t<"android/content/res/Configuration"> configuration) {
+  bare_ndk__emit(receiver, "configurationChanged", configuration);
 }
 
-static js_value_t *
-bare_ndk_activity_content_view(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  java_object_t<"android/app/Activity"> activity;
-  err = bare_ndk__read_object(env, state, argv[0], "activity", &activity);
-  if (err < 0) return nullptr;
-
-  java_object_t<"android/view/View"> view;
-  err = bare_ndk__read_object(env, state, argv[1], "view", &view);
-  if (err < 0) return nullptr;
-
-  auto set_content_view = activity.get_class().get_method<void(java_object_t<"android/view/View">)>("setContentView");
-
-  set_content_view(activity, view);
-
-  return nullptr;
+static void
+bare_ndk_activity_register(JNIEnv *jni) {
+  java_class_t<"to/holepunch/bare/Activity">(jni, bare_ndk__class<"to/holepunch/bare/Activity">(jni))
+    .register_natives(
+      java_native_method_t<bare_ndk_activity__on_configuration>("onConfiguration")
+    );
 }
 
-static js_value_t *
-bare_ndk_activity_resources(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  java_object_t<"android/app/Activity"> activity;
-  err = bare_ndk__read_object(env, state, argv[0], "activity", &activity);
-  if (err < 0) return nullptr;
-
-  auto get_resources = activity.get_class().get_method<java_object_t<"android/content/res/Resources">()>("getResources");
-
-  return bare_ndk__tag(env, state, get_resources(activity));
+static java_object_t<"android/app/Activity">
+bare_ndk_activity_init(js_env_t *env) {
+  return java_object_t<"android/app/Activity">(bare_ndk__context());
 }
 
-static js_value_t *
-bare_ndk_activity_theme_color(js_env_t *env, js_callback_info_t *info) {
-  int err;
+static void
+bare_ndk_activity_set_theme(js_env_t *env, java_object_t<"android/app/Activity"> activity, std::variant<std::string, int32_t> style) {
+  activity.get_class().get_method<void(int32_t)>("setTheme")(activity, bare_ndk__resource<"android/R$style">(style));
+}
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+static void
+bare_ndk_activity_exports(js_env_t *env, js_object_t exports) {
+  BARE_NDK_EXPORT("activityInit", bare_ndk_activity_init)
+  BARE_NDK_EXPORT("activityEventMask", bare_ndk__method<"to/holepunch/bare/Activity", "setEvents", void(int32_t)>)
+  BARE_NDK_EXPORT("activitySetContentView", bare_ndk__method<"android/app/Activity", "setContentView", void(java_object_t<"android/view/View">)>)
+  BARE_NDK_EXPORT("activityGetResources", bare_ndk__method<"android/app/Activity", "getResources", java_object_t<"android/content/res/Resources">()>)
+  BARE_NDK_EXPORT("activityGetTheme", bare_ndk__method<"android/app/Activity", "getTheme", java_object_t<"android/content/res/Resources$Theme">()>)
+  BARE_NDK_EXPORT("activitySetTheme", bare_ndk_activity_set_theme)
+  BARE_NDK_EXPORT("activityGetWindow", bare_ndk__method<"android/app/Activity", "getWindow", java_object_t<"android/view/Window">()>)
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  JNIEnv *jni = bare_jni_env();
-
-  std::string name;
-  err = js_get_value(env, js_string_t(argv[0]), name);
-  assert(err == 0);
-
-  // The attribute's number is read from the platform's `R`, because a wrong
-  // number written here would quietly resolve to a different attribute.
-  auto attributes = java_class_t<"android/R$attr">(jni, bare_ndk__class<"android/R$attr">(jni));
-
-  auto attribute = attributes.get_static_field<int32_t>(name).get();
-
-  auto context = java_object_t<"android/content/Context">(jni, bare_native_activity->clazz);
-
-  auto theme = context.get_class().get_method<java_object_t<"android/content/res/Resources$Theme">()>("getTheme")(context);
-
-  auto init = java_class_t<"android/util/TypedValue">(jni, bare_ndk__class<"android/util/TypedValue">(jni));
-
-  auto value = init();
-
-  theme.get_class().get_method<bool(int32_t, java_object_t<"android/util/TypedValue">, bool)>("resolveAttribute")(theme, attribute, value, true);
-
-  js_value_t *result;
-  err = js_create_int32(env, value.get(value.get_class().get_field<int32_t>("data")), &result);
-  assert(err == 0);
-
-  return result;
+  BARE_NDK_CONSTANT("ACTIVITY_EVENT_CONFIGURATION_CHANGED", bare_ndk_activity_event_configuration_changed)
 }
