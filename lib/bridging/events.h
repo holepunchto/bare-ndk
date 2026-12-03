@@ -8,7 +8,8 @@
 #include "objects.h"
 #include "state.h"
 
-// Emits `event` with `args` on the wrapper of `object`, if it has one.
+// Emits `event` with `args` on the wrapper of `object`, if it has one. Java
+// objects arrive as tags, which the wrapper turns into objects before emitting.
 template <typename... A>
 static void
 bare_ndk__emit(jobject object, const char *event, A... args) {
@@ -25,11 +26,11 @@ bare_ndk__emit(jobject object, const char *event, A... args) {
   js_value_t *wrapper = bare_jni_lookup(env, state->registry, object);
 
   if (wrapper) {
-    js_function_t<void, js_receiver_t, const char *, A...> emit;
-    err = js_get_property(env, wrapper, "emit", emit);
+    js_function_t<void, js_receiver_t, const char *, A...> dispatch;
+    err = js_get_property(env, wrapper, "_dispatch", dispatch);
     assert(err == 0);
 
-    err = js_call_function(env, emit, js_receiver_t(wrapper), event, args...);
+    err = js_call_function(env, dispatch, js_receiver_t(wrapper), event, args...);
     assert(err == 0 || err == js_pending_exception);
   }
 }

@@ -6,7 +6,7 @@ import NDKWindowInsets = require('./window-insets')
 import NDKWindowInsetsController = require('./window-insets-controller')
 
 /** The base of every view, as an `android.view.View`. */
-interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<M> {
+interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<NDKView.Events & M> {
   getWidth(): number
 
   getHeight(): number
@@ -174,6 +174,20 @@ declare class NDKView<M extends Record<keyof M, unknown[]> = {}> {
     readonly AT_MOST: number
 
     makeMeasureSpec(size: number, mode: number): number
+  }
+}
+
+declare namespace NDKView {
+  export interface Events {
+    /**
+     * The view got or lost the focus. `direction` is a `View.FOCUS_*` constant or 0, and
+     * `previous` is where the focus was before, or `null`.
+     */
+    focusChanged: [
+      focused: boolean,
+      direction: number,
+      previous: { left: number; top: number; right: number; bottom: number } | null
+    ]
   }
 }
 

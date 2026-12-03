@@ -6,6 +6,7 @@ const {
   FrameGroup,
   InputType,
   ProgressBar,
+  ScrollView,
   SpannableStringBuilder,
   Switch,
   View
@@ -17,7 +18,11 @@ test('emits when the text of a field changes', (t) => {
 
   const events = []
 
-  field.on('textChanged', (...args) => events.push(args))
+  field.on('textChanged', (text, ...args) => {
+    t.ok(text instanceof SpannableStringBuilder, 'an editable')
+
+    events.push([text.toString(), ...args])
+  })
 
   field.setText('Hello')
   field.setText('Hi')
@@ -158,6 +163,22 @@ test('gives up the focus', async (t) => {
   await afterAnimationFrame()
 
   t.deepStrictEqual(events, [false], 'lost the focus')
+})
+
+test('any view reports its focus', async (t) => {
+  const scroller = new ScrollView()
+
+  await mount(t, scroller)
+
+  const events = []
+
+  scroller.on('focusChanged', (focused) => events.push(focused))
+
+  t.ok(scroller.requestFocus(), 'takes the focus')
+
+  await afterAnimationFrame()
+
+  t.deepStrictEqual(events, [true])
 })
 
 test('focuses a field with the pointer', async (t) => {

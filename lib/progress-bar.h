@@ -13,7 +13,7 @@ bare_ndk_progress_bar_exports(js_env_t *env, js_object_t exports) {
   using drawable_t = java_object_t<"android/graphics/drawable/Drawable">;
   using color_state_list_t = java_object_t<"android/content/res/ColorStateList">;
 
-  BARE_NDK_EXPORT("progressBarInit", bare_ndk__new_with_context<"android/widget/ProgressBar">)
+  BARE_NDK_EXPORT("progressBarInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/ProgressBar">)
   BARE_NDK_EXPORT("progressBarIsIndeterminate", bare_ndk__method<"android/widget/ProgressBar", "isIndeterminate", bool()>)
   BARE_NDK_EXPORT("progressBarSetIndeterminate", bare_ndk__method<"android/widget/ProgressBar", "setIndeterminate", void(bool)>)
   BARE_NDK_EXPORT("progressBarGetIndeterminateDrawable", bare_ndk__method<"android/widget/ProgressBar", "getIndeterminateDrawable", drawable_t()>)

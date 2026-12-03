@@ -14,16 +14,16 @@ const { afterAnimationFrame, mount, root } = require('./helpers')
 // one that settles the question.
 function insets(group, settled) {
   return new Promise((resolve) => {
-    const onchange = () => {
-      const keyboard = group.getRootWindowInsets().getInsets(WindowInsets.Type.ime()).bottom
+    const onchange = (windowInsets) => {
+      const keyboard = windowInsets.getInsets(WindowInsets.Type.ime()).bottom
 
       if (!settled(keyboard)) return
 
-      group.off('insetsChanged', onchange)
+      group.off('applyWindowInsets', onchange)
       resolve(keyboard)
     }
 
-    group.on('insetsChanged', onchange)
+    group.on('applyWindowInsets', onchange)
   })
 }
 

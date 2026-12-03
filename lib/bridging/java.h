@@ -44,14 +44,6 @@ bare_ndk__context() {
   return java_object_t<"android/content/Context">(bare_jni_env(), bare_native_activity->clazz);
 }
 
-// A string where Android takes a `CharSequence`.
-static java_object_t<"java/lang/CharSequence">
-bare_ndk__char_sequence(const std::optional<std::string> &value) {
-  if (!value) return java_object_t<"java/lang/CharSequence">(bare_jni_env(), nullptr);
-
-  return java_object_t<"java/lang/CharSequence">(java_string_t(bare_jni_env(), *value));
-}
-
 // Looks up a static field by a name that the caller gave. A name that Java does
 // not have is thrown as a `TypeError`, as a `NoSuchFieldError` maps to one.
 template <typename T, java_class_name_t N>

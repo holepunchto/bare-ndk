@@ -5,6 +5,7 @@
 #include <jnitl/std.h>
 #include <js.h>
 #include <jstl/std.h>
+#include <vector>
 
 #include "java.h"
 #include "state.h"
@@ -13,7 +14,7 @@
 // null object as `null`, as any Java reference may be null. A tag that is
 // unknown or of the wrong class is thrown as an error before the binding runs.
 template <java_class_name_t N>
-struct js_type_info_t<java_object_t<N>> {
+struct bare_ndk__tag_info_t {
   using type = js_value_t *;
 
   static constexpr auto signature = js_number;
@@ -48,6 +49,71 @@ struct js_type_info_t<java_object_t<N>> {
     if (err < 0) return js_pending_exception;
 
     result = java_object_t<N>(jni, object);
+
+    return 0;
+  }
+};
+
+template <java_class_name_t N>
+struct js_type_info_t<java_object_t<N>> : bare_ndk__tag_info_t<N> {};
+
+// A `String` crosses as a JavaScript string, and any other `CharSequence` as a
+// tag, so a string can be passed wherever Android takes a `CharSequence`. The
+// text is copied as UTF-16, which both sides use, so nothing is lost on the way.
+template <>
+struct js_type_info_t<java_object_t<"java/lang/CharSequence">> {
+  using char_sequence_t = java_object_t<"java/lang/CharSequence">;
+
+  using type = js_value_t *;
+
+  static constexpr auto signature = js_object;
+
+  template <js_type_options_t options>
+  static int
+  marshall(js_env_t *env, char_sequence_t &value, js_value_t *&result) {
+    int err;
+
+    JNIEnv *jni = bare_jni_env();
+
+    if (static_cast<jobject>(value) == nullptr || !jni->IsInstanceOf(value, bare_ndk__class<"java/lang/String">(jni))) {
+      return bare_ndk__tag_info_t<"java/lang/CharSequence">::marshall<options>(env, value, result);
+    }
+
+    auto string = static_cast<jstring>(static_cast<jobject>(value));
+
+    const jchar *chars = jni->GetStringChars(string, nullptr);
+
+    err = js_create_string_utf16le(env, reinterpret_cast<const utf16_t *>(chars), jni->GetStringLength(string), &result);
+
+    jni->ReleaseStringChars(string, chars);
+
+    return err;
+  }
+
+  template <js_type_options_t options>
+  static int
+  unmarshall(js_env_t *env, js_value_t *value, char_sequence_t &result) {
+    int err;
+
+    js_value_type_t type;
+    err = js_typeof(env, value, &type);
+    if (err < 0) return err;
+
+    if (type != js_string) {
+      return bare_ndk__tag_info_t<"java/lang/CharSequence">::unmarshall<options>(env, value, result);
+    }
+
+    size_t len;
+    err = js_get_value_string_utf16le(env, value, nullptr, 0, &len);
+    if (err < 0) return err;
+
+    std::vector<utf16_t> chars(len);
+    err = js_get_value_string_utf16le(env, value, chars.data(), len, nullptr);
+    if (err < 0) return err;
+
+    JNIEnv *jni = bare_jni_env();
+
+    result = char_sequence_t(jni, jni->NewString(reinterpret_cast<const jchar *>(chars.data()), jsize(len)));
 
     return 0;
   }

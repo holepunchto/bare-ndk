@@ -50,9 +50,15 @@ add_dex(
     lib/FrameCallback.java
     lib/FrameGroup.java
     lib/HorizontalScrollView.java
+    lib/ImageView.java
     lib/LetterSpacingSpan.java
+    lib/Observable.java
+    lib/ProgressBar.java
     lib/ScrollView.java
     lib/Switch.java
+    lib/TextView.java
+    lib/ViewEvents.java
+    lib/WebView.java
   INCLUDE_JARS
     ${android_jar}
 )

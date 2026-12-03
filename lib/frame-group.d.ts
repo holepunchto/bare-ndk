@@ -1,6 +1,7 @@
 import { Wrapper } from 'bare-jni-registry'
 import NDKConfiguration = require('./configuration')
 import NDKViewGroup = require('./view-group')
+import NDKWindowInsets = require('./window-insets')
 
 /**
  * A view group that places each child at an exact frame. Android's own groups place children
@@ -26,7 +27,7 @@ declare namespace NDKFrameGroup {
     cancel: [x: number, y: number, pointer: number]
 
     /** What covers the window changed, for example because the keyboard was shown. */
-    insetsChanged: []
+    applyWindowInsets: [insets: NDKWindowInsets]
 
     /** The configuration changed, for example because dark mode was turned on. */
     configurationChanged: [configuration: NDKConfiguration]

@@ -12,7 +12,7 @@
 // Matches `FrameGroup`, which is where the mask is checked.
 enum {
   bare_ndk_frame_group_event_size_changed = 1 << 0,
-  bare_ndk_frame_group_event_insets_changed = 1 << 5,
+  bare_ndk_frame_group_event_apply_window_insets = 1 << 5,
   bare_ndk_frame_group_event_configuration_changed = 1 << 6,
   bare_ndk_frame_group_event_down = 1 << 1,
   bare_ndk_frame_group_event_move = 1 << 2,
@@ -52,8 +52,8 @@ bare_ndk_frame_group__on_touch(java_env_t env, java_object_t<"to/holepunch/bare/
 }
 
 static void
-bare_ndk_frame_group__on_insets(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver) {
-  bare_ndk__emit(receiver, "insetsChanged");
+bare_ndk_frame_group__on_insets(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver, java_object_t<"android/view/WindowInsets"> insets) {
+  bare_ndk__emit(receiver, "applyWindowInsets", insets);
 }
 
 static void
@@ -76,10 +76,9 @@ static void
 bare_ndk_frame_group_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("frameGroupInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/FrameGroup">)
   BARE_NDK_EXPORT("frameGroupSetFrame", bare_ndk__method<"to/holepunch/bare/ndk/FrameGroup", "setFrame", void(java_object_t<"android/view/View">, int32_t, int32_t, int32_t, int32_t)>)
-  BARE_NDK_EXPORT("frameGroupEventMask", bare_ndk__method<"to/holepunch/bare/ndk/FrameGroup", "setEvents", void(int32_t)>)
 
   BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_SIZE_CHANGED", bare_ndk_frame_group_event_size_changed)
-  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_INSETS_CHANGED", bare_ndk_frame_group_event_insets_changed)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_APPLY_WINDOW_INSETS", bare_ndk_frame_group_event_apply_window_insets)
   BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_CONFIGURATION_CHANGED", bare_ndk_frame_group_event_configuration_changed)
   BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_DOWN", bare_ndk_frame_group_event_down)
   BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_MOVE", bare_ndk_frame_group_event_move)

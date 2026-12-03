@@ -9,43 +9,28 @@
 #include <optional>
 #include <string>
 #include <utility>
-#include <variant>
 
 #include "bridging.h"
 
 using bare_ndk_text_view_t = java_object_t<"android/widget/TextView">;
 
-// A `String` is returned as a string, and styled text as a tag along with
-// whether it is a builder, which is what an `EditText` keeps.
-static std::variant<std::string, std::pair<java_object_t<"java/lang/CharSequence">, bool>>
+// Styled text is returned along with whether it is a builder, which is what an
+// `EditText` keeps. Any other text is returned as a string.
+static std::pair<java_object_t<"java/lang/CharSequence">, bool>
 bare_ndk_text_view_get_text(js_env_t *env, bare_ndk_text_view_t view) {
+  using char_sequence_t = java_object_t<"java/lang/CharSequence">;
+
   JNIEnv *jni = bare_jni_env();
 
-  auto text = view.get_class().get_method<java_object_t<"java/lang/CharSequence">()>("getText")(view);
+  auto text = view.get_class().get_method<char_sequence_t()>("getText")(view);
 
   bool is_builder = jni->IsInstanceOf(text, bare_ndk__class<"android/text/SpannableStringBuilder">(jni));
 
-  if (is_builder || jni->IsInstanceOf(text, bare_ndk__class<"android/text/SpannedString">(jni))) {
-    return std::pair(text, is_builder);
+  if (!is_builder && !jni->IsInstanceOf(text, bare_ndk__class<"android/text/SpannedString">(jni))) {
+    text = char_sequence_t(text.get_class().get_method<java_object_t<"java/lang/String">()>("toString")(text));
   }
 
-  return text.get_class().get_method<std::string()>("toString")(text);
-}
-
-// `setText` takes a `CharSequence`, so both a string and a builder can be
-// passed.
-static void
-bare_ndk_text_view_set_text(js_env_t *env, bare_ndk_text_view_t view, std::optional<std::variant<std::string, java_object_t<"java/lang/CharSequence">>> text) {
-  using char_sequence_t = java_object_t<"java/lang/CharSequence">;
-
-  char_sequence_t value;
-
-  if (text) {
-    if (auto string = std::get_if<std::string>(&*text)) value = bare_ndk__char_sequence(*string);
-    else value = std::get<java_object_t<"java/lang/CharSequence">>(*text);
-  }
-
-  view.get_class().get_method<void(char_sequence_t)>("setText")(view, value);
+  return {text, is_builder};
 }
 
 static std::optional<std::string>
@@ -75,11 +60,6 @@ bare_ndk_text_view_get_hint(js_env_t *env, bare_ndk_text_view_t view) {
   return hint.get_class().get_method<std::string()>("toString")(hint);
 }
 
-static void
-bare_ndk_text_view_set_hint(js_env_t *env, bare_ndk_text_view_t view, std::optional<std::string> hint) {
-  view.get_class().get_method<void(java_object_t<"java/lang/CharSequence">)>("setHint")(view, bare_ndk__char_sequence(hint));
-}
-
 // A line spacing with a multiplier of one and nothing added is the spacing of
 // the font, which is how it is reset. Android has no way to go back to the line
 // height of the font, so resetting it sets a line exactly as tall as the paint
@@ -87,14 +67,15 @@ bare_ndk_text_view_set_hint(js_env_t *env, bare_ndk_text_view_t view, std::optio
 static void
 bare_ndk_text_view_exports(js_env_t *env, js_object_t exports) {
   using typeface_t = java_object_t<"android/graphics/Typeface">;
+  using char_sequence_t = java_object_t<"java/lang/CharSequence">;
 
-  BARE_NDK_EXPORT("textViewInit", bare_ndk__new_with_context<"android/widget/TextView">)
+  BARE_NDK_EXPORT("textViewInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/TextView">)
   BARE_NDK_EXPORT("textViewGetText", bare_ndk_text_view_get_text)
-  BARE_NDK_EXPORT("textViewSetText", bare_ndk_text_view_set_text)
+  BARE_NDK_EXPORT("textViewSetText", bare_ndk__method<"android/widget/TextView", "setText", void(char_sequence_t)>)
   BARE_NDK_EXPORT("textViewGetEllipsize", bare_ndk_text_view_get_ellipsize)
   BARE_NDK_EXPORT("textViewSetEllipsize", bare_ndk_text_view_set_ellipsize)
   BARE_NDK_EXPORT("textViewGetHint", bare_ndk_text_view_get_hint)
-  BARE_NDK_EXPORT("textViewSetHint", bare_ndk_text_view_set_hint)
+  BARE_NDK_EXPORT("textViewSetHint", bare_ndk__method<"android/widget/TextView", "setHint", void(char_sequence_t)>)
   BARE_NDK_EXPORT("textViewSetLineSpacing", bare_ndk__method<"android/widget/TextView", "setLineSpacing", void(float, float)>)
   BARE_NDK_EXPORT("textViewGetLineSpacingExtra", bare_ndk__method<"android/widget/TextView", "getLineSpacingExtra", float()>)
   BARE_NDK_EXPORT("textViewGetLineSpacingMultiplier", bare_ndk__method<"android/widget/TextView", "getLineSpacingMultiplier", float()>)

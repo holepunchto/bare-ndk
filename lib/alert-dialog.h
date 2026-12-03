@@ -36,30 +36,21 @@ bare_ndk_alert_dialog_register(JNIEnv *jni) {
     );
 }
 
-static int32_t
-bare_ndk__dialog_interface_constant(const char *name) {
-  JNIEnv *jni = bare_jni_env();
-
-  auto type = java_class_t<"android/content/DialogInterface">(jni, bare_ndk__class<"android/content/DialogInterface">(jni));
-
-  return type.get_static_field<int32_t>(name).get();
-}
-
 using bare_ndk_alert_dialog_builder_t = java_object_t<"to/holepunch/bare/ndk/AlertDialogBuilder">;
 
 template <java_class_name_t M>
 static void
-bare_ndk_alert_dialog_builder__set_text(js_env_t *env, bare_ndk_alert_dialog_builder_t builder, std::optional<std::string> text) {
-  builder.get_class().get_method<java_object_t<"android/app/AlertDialog$Builder">(java_object_t<"java/lang/CharSequence">)>(M)(builder, bare_ndk__char_sequence(text));
+bare_ndk_alert_dialog_builder__set_text(js_env_t *env, bare_ndk_alert_dialog_builder_t builder, java_object_t<"java/lang/CharSequence"> text) {
+  builder.get_class().get_method<java_object_t<"android/app/AlertDialog$Builder">(java_object_t<"java/lang/CharSequence">)>(M)(builder, text);
 }
 
 // The builder is the listener of every button.
 template <java_class_name_t M>
 static void
-bare_ndk_alert_dialog_builder__set_button(js_env_t *env, bare_ndk_alert_dialog_builder_t builder, std::optional<std::string> text) {
+bare_ndk_alert_dialog_builder__set_button(js_env_t *env, bare_ndk_alert_dialog_builder_t builder, java_object_t<"java/lang/CharSequence"> text) {
   using listener_t = java_object_t<"android/content/DialogInterface$OnClickListener">;
 
-  builder.get_class().get_method<java_object_t<"android/app/AlertDialog$Builder">(java_object_t<"java/lang/CharSequence">, listener_t)>(M)(builder, bare_ndk__char_sequence(text), listener_t(builder));
+  builder.get_class().get_method<java_object_t<"android/app/AlertDialog$Builder">(java_object_t<"java/lang/CharSequence">, listener_t)>(M)(builder, text, listener_t(builder));
 }
 
 static void
@@ -78,7 +69,4 @@ bare_ndk_alert_dialog_exports(js_env_t *env, js_object_t exports) {
 
   BARE_NDK_CONSTANT("ALERT_DIALOG_EVENT_CLICK", bare_ndk_alert_dialog_event_click)
   BARE_NDK_CONSTANT("ALERT_DIALOG_EVENT_CANCEL", bare_ndk_alert_dialog_event_cancel)
-  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_POSITIVE", bare_ndk__dialog_interface_constant("BUTTON_POSITIVE"))
-  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_NEGATIVE", bare_ndk__dialog_interface_constant("BUTTON_NEGATIVE"))
-  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_NEUTRAL", bare_ndk__dialog_interface_constant("BUTTON_NEUTRAL"))
 }

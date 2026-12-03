@@ -13,7 +13,6 @@
 
 enum {
   bare_ndk_switch_event_checked_changed = 1 << 0,
-  bare_ndk_switch_event_focus_changed = 1 << 1,
 };
 
 static void
@@ -22,16 +21,10 @@ bare_ndk_switch__on_checked(java_env_t env, java_object_t<"to/holepunch/bare/ndk
 }
 
 static void
-bare_ndk_switch__on_focus(java_env_t env, java_object_t<"to/holepunch/bare/ndk/Switch"> receiver, bool focused, int32_t direction, java_object_t<"android/graphics/Rect"> previous) {
-  bare_ndk__emit(receiver, "focusChanged", focused, direction, previous);
-}
-
-static void
 bare_ndk_switch_register(JNIEnv *jni) {
   java_class_t<"to/holepunch/bare/ndk/Switch">(jni, bare_ndk__class<"to/holepunch/bare/ndk/Switch">(jni))
     .register_natives(
-      java_native_method_t<bare_ndk_switch__on_checked>("onChecked"),
-      java_native_method_t<bare_ndk_switch__on_focus>("onFocus")
+      java_native_method_t<bare_ndk_switch__on_checked>("onChecked")
     );
 }
 
@@ -41,7 +34,6 @@ bare_ndk_switch_exports(js_env_t *env, js_object_t exports) {
   using color_state_list_t = java_object_t<"android/content/res/ColorStateList">;
 
   BARE_NDK_EXPORT("switchInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/Switch">)
-  BARE_NDK_EXPORT("switchEventMask", bare_ndk__method<"to/holepunch/bare/ndk/Switch", "setEvents", void(int32_t)>)
   BARE_NDK_EXPORT("switchIsChecked", bare_ndk__method<"android/widget/CompoundButton", "isChecked", bool()>)
   BARE_NDK_EXPORT("switchSetChecked", bare_ndk__method<"android/widget/CompoundButton", "setChecked", void(bool)>)
   BARE_NDK_EXPORT("switchGetThumbDrawable", bare_ndk__method<"android/widget/Switch", "getThumbDrawable", drawable_t()>)
@@ -54,5 +46,4 @@ bare_ndk_switch_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("switchSetTrackTintList", bare_ndk__method<"android/widget/Switch", "setTrackTintList", void(color_state_list_t)>)
 
   BARE_NDK_CONSTANT("SWITCH_EVENT_CHECKED_CHANGED", bare_ndk_switch_event_checked_changed)
-  BARE_NDK_CONSTANT("SWITCH_EVENT_FOCUS_CHANGED", bare_ndk_switch_event_focus_changed)
 }

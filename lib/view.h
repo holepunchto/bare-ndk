@@ -11,6 +11,25 @@
 
 #include "bridging.h"
 
+enum {
+  bare_ndk_view_event_focus_changed = 1 << 16,
+};
+
+// Every view subclass reports a change of focus through one static method, so
+// the view is an argument rather than the receiver.
+static void
+bare_ndk_view__on_focus(java_env_t env, java_object_t<"java/lang/Class"> receiver, java_object_t<"android/view/View"> view, bool focused, int32_t direction, java_object_t<"android/graphics/Rect"> previous) {
+  bare_ndk__emit(view, "focusChanged", focused, direction, previous);
+}
+
+static void
+bare_ndk_view_register(JNIEnv *jni) {
+  java_class_t<"to/holepunch/bare/ndk/ViewEvents">(jni, bare_ndk__class<"to/holepunch/bare/ndk/ViewEvents">(jni))
+    .register_natives(
+      java_native_method_t<bare_ndk_view__on_focus>("onFocus")
+    );
+}
+
 static std::vector<int32_t>
 bare_ndk_view_get_location_in_window(js_env_t *env, java_object_t<"android/view/View"> view) {
   auto location = java_array_t<int>(bare_jni_env(), 2);
@@ -18,24 +37,6 @@ bare_ndk_view_get_location_in_window(js_env_t *env, java_object_t<"android/view/
   view.get_class().get_method<void(java_array_t<int>)>("getLocationInWindow")(view, location);
 
   return {location[0], location[1]};
-}
-
-static int32_t
-bare_ndk__measure_spec_constant(const char *name) {
-  JNIEnv *jni = bare_jni_env();
-
-  auto type = java_class_t<"android/view/View$MeasureSpec">(jni, bare_ndk__class<"android/view/View$MeasureSpec">(jni));
-
-  return type.get_static_field<int32_t>(name).get();
-}
-
-static int32_t
-bare_ndk__view_constant(const char *name) {
-  JNIEnv *jni = bare_jni_env();
-
-  auto type = java_class_t<"android/view/View">(jni, bare_ndk__class<"android/view/View">(jni));
-
-  return type.get_static_field<int32_t>(name).get();
 }
 
 // The transform is set as separate properties instead of a matrix, because a
@@ -106,10 +107,5 @@ bare_ndk_view_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("viewGetBackground", bare_ndk__method<"android/view/View", "getBackground", drawable_t()>)
   BARE_NDK_EXPORT("viewSetBackground", bare_ndk__method<"android/view/View", "setBackground", void(drawable_t)>)
 
-  BARE_NDK_CONSTANT("VIEW_VISIBLE", bare_ndk__view_constant("VISIBLE"))
-  BARE_NDK_CONSTANT("VIEW_INVISIBLE", bare_ndk__view_constant("INVISIBLE"))
-  BARE_NDK_CONSTANT("VIEW_GONE", bare_ndk__view_constant("GONE"))
-  BARE_NDK_CONSTANT("MEASURE_SPEC_UNSPECIFIED", bare_ndk__measure_spec_constant("UNSPECIFIED"))
-  BARE_NDK_CONSTANT("MEASURE_SPEC_EXACTLY", bare_ndk__measure_spec_constant("EXACTLY"))
-  BARE_NDK_CONSTANT("MEASURE_SPEC_AT_MOST", bare_ndk__measure_spec_constant("AT_MOST"))
+  BARE_NDK_CONSTANT("VIEW_EVENT_FOCUS_CHANGED", bare_ndk_view_event_focus_changed)
 }

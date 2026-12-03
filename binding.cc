@@ -18,6 +18,7 @@
 #include "lib/frame-group.h"
 #include "lib/image-view.h"
 #include "lib/motion-event.h"
+#include "lib/observable.h"
 #include "lib/progress-bar.h"
 #include "lib/resources.h"
 #include "lib/scroll-view.h"
@@ -55,8 +56,10 @@ bare_ndk_exports(js_env_t *env, js_value_t *value) {
   bare_ndk_frame_callback_register(bare_native_activity->env);
   bare_ndk_switch_register(bare_native_activity->env);
   bare_ndk_alert_dialog_register(bare_native_activity->env);
+  bare_ndk_view_register(bare_native_activity->env);
 
   bare_ndk_drawable_exports(env, exports);
+  bare_ndk_observable_exports(env, exports);
   bare_ndk_color_state_list_exports(env, exports);
   bare_ndk_window_exports(env, exports);
   bare_ndk_system_clock_exports(env, exports);

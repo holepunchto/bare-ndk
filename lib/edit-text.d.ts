@@ -16,20 +16,18 @@ declare class NDKEditText {
 
 declare namespace NDKEditText {
   export interface Events {
-    /** `lengthBefore` characters at `start` were replaced by `lengthAfter` new ones in `text`. */
-    textChanged: [text: string, start: number, lengthBefore: number, lengthAfter: number]
+    /**
+     * `lengthBefore` characters at `start` were replaced by `lengthAfter` new ones in `text`, the
+     * editable that `getText()` returns.
+     */
+    textChanged: [
+      text: NDKSpannableStringBuilder,
+      start: number,
+      lengthBefore: number,
+      lengthAfter: number
+    ]
 
     selectionChanged: [start: number, end: number]
-
-    /**
-     * The field got or lost the focus. `direction` is a `View.FOCUS_*`
-     * constant or 0, and `previous` is where the focus was before, or `null`.
-     */
-    focusChanged: [
-      focused: boolean,
-      direction: number,
-      previous: { left: number; top: number; right: number; bottom: number } | null
-    ]
 
     /** The user pressed the action key of the soft keyboard, as an `EditorInfo.IME_ACTION_*`. */
     editorAction: [action: number]

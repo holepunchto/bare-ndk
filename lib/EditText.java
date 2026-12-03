@@ -3,16 +3,12 @@ package to.holepunch.bare.ndk;
 import android.content.Context;
 import android.graphics.Rect;
 
-// Android reports text changes to a watcher, and caret and focus changes to a
-// subclass, so this view is both.
-public final class EditText extends android.widget.EditText {
+// Android reports text, caret and focus changes to a subclass.
+public final class EditText extends android.widget.EditText implements Observable {
   public static final int EVENT_TEXT_CHANGED = 1;
   public static final int EVENT_SELECTION_CHANGED = 2;
-  public static final int EVENT_FOCUS_CHANGED = 4;
   public static final int EVENT_EDITOR_ACTION = 8;
 
-  // Checked here, so a view that nobody listens to never calls into native
-  // code.
   private int events;
 
   public
@@ -20,19 +16,17 @@ public final class EditText extends android.widget.EditText {
     super(context);
   }
 
+  @Override
   public void
   setEvents(int events) {
     this.events = events;
   }
 
   private native void
-  onText(String text, int start, int lengthBefore, int lengthAfter);
+  onText(CharSequence text, int start, int lengthBefore, int lengthAfter);
 
   private native void
   onSelection(int start, int end);
-
-  private native void
-  onFocus(boolean focused, int direction, Rect previous);
 
   private native void
   onAction(int action);
@@ -45,7 +39,7 @@ public final class EditText extends android.widget.EditText {
   onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
     super.onTextChanged(text, start, lengthBefore, lengthAfter);
 
-    if ((events & EVENT_TEXT_CHANGED) != 0) onText(text.toString(), start, lengthBefore, lengthAfter);
+    if ((events & EVENT_TEXT_CHANGED) != 0) onText(text, start, lengthBefore, lengthAfter);
   }
 
   @Override
@@ -70,6 +64,6 @@ public final class EditText extends android.widget.EditText {
   onFocusChanged(boolean focused, int direction, Rect previous) {
     super.onFocusChanged(focused, direction, previous);
 
-    if ((events & EVENT_FOCUS_CHANGED) != 0) onFocus(focused, direction, previous);
+    ViewEvents.focusChanged(events, this, focused, direction, previous);
   }
 }

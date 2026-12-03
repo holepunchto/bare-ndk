@@ -28,7 +28,6 @@ bare_ndk_frame_callback_register(JNIEnv *jni) {
 static void
 bare_ndk_frame_callback_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("frameCallbackInit", bare_ndk__constructor<"to/holepunch/bare/ndk/FrameCallback", void()>)
-  BARE_NDK_EXPORT("frameCallbackEventMask", bare_ndk__method<"to/holepunch/bare/ndk/FrameCallback", "setEvents", void(int32_t)>)
 
   BARE_NDK_CONSTANT("FRAME_CALLBACK_EVENT_FRAME", bare_ndk_frame_callback_event_frame)
 }
