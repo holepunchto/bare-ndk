@@ -108,8 +108,12 @@ struct js_type_info_t<java_object_t<"java/lang/CharSequence">> {
     if (err < 0) return err;
 
     std::vector<utf16_t> chars(len);
-    err = js_get_value_string_utf16le(env, value, chars.data(), len, nullptr);
-    if (err < 0) return err;
+
+    // An empty vector has no data, and a null buffer asks for the length.
+    if (len > 0) {
+      err = js_get_value_string_utf16le(env, value, chars.data(), len, nullptr);
+      if (err < 0) return err;
+    }
 
     JNIEnv *jni = bare_jni_env();
 

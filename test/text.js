@@ -32,6 +32,10 @@ test('sets the text of a text view', (t) => {
   view.setText(null)
 
   t.equal(view.getText(), '', 'cleared')
+
+  view.setText('Hello').setText('')
+
+  t.equal(view.getText(), '', 'emptied')
 })
 
 test('sets the size and colour of the text', (t) => {
