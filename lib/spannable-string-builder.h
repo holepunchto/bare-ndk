@@ -24,7 +24,7 @@ bare_ndk_spannable_string_builder_append(js_env_t *env, java_object_t<"android/t
 }
 
 static void
-bare_ndk_spannable_string_builder_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_spannable_string_builder_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("spannableStringBuilderInit", bare_ndk__constructor<"android/text/SpannableStringBuilder", void()>)
   BARE_NDK_EXPORT("spannableStringBuilderAppend", bare_ndk_spannable_string_builder_append)
   BARE_NDK_EXPORT("spannableStringBuilderSetSpan", bare_ndk__method<"android/text/SpannableStringBuilder", "setSpan", void(java_object_t<"java/lang/Object">, int32_t, int32_t, int32_t)>)

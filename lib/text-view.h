@@ -85,7 +85,7 @@ bare_ndk_text_view_set_hint(js_env_t *env, bare_ndk_text_view_t view, std::optio
 // height of the font, so resetting it sets a line exactly as tall as the paint
 // draws one.
 static void
-bare_ndk_text_view_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_text_view_exports(js_env_t *env, js_object_t exports) {
   using typeface_t = java_object_t<"android/graphics/Typeface">;
 
   BARE_NDK_EXPORT("textViewInit", bare_ndk__new_with_context<"android/widget/TextView">)

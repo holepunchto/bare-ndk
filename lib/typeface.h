@@ -12,7 +12,7 @@
 #include "bridging.h"
 
 static void
-bare_ndk_typeface_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_typeface_exports(js_env_t *env, js_object_t exports) {
   using typeface_t = java_object_t<"android/graphics/Typeface">;
 
   BARE_NDK_EXPORT("typefaceCreate", bare_ndk__static_method<"android/graphics/Typeface", "create", java_object_t<"android/graphics/Typeface">(std::optional<std::string>, int32_t)>)

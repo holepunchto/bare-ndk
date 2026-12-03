@@ -12,7 +12,7 @@
 #include "bridging.h"
 
 static void
-bare_ndk_web_view_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_web_view_exports(js_env_t *env, js_object_t exports) {
   using string_t = std::optional<std::string>;
 
   BARE_NDK_EXPORT("webViewInit", bare_ndk__new_with_context<"android/webkit/WebView">)

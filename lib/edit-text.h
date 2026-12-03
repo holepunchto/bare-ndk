@@ -50,9 +50,14 @@ bare_ndk_edit_text_register(JNIEnv *jni) {
 }
 
 static void
-bare_ndk_edit_text_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_edit_text_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("editTextInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/EditText">)
   BARE_NDK_EXPORT("editTextEventMask", bare_ndk__method<"to/holepunch/bare/ndk/EditText", "setEvents", void(int32_t)>)
   BARE_NDK_EXPORT("editTextSetSelection", bare_ndk__method<"android/widget/EditText", "setSelection", void(int32_t)>)
   BARE_NDK_EXPORT("editTextSetSelectionRange", bare_ndk__method<"android/widget/EditText", "setSelection", void(int32_t, int32_t)>)
+
+  BARE_NDK_CONSTANT("EDIT_TEXT_EVENT_TEXT_CHANGED", bare_ndk_edit_text_event_text_changed)
+  BARE_NDK_CONSTANT("EDIT_TEXT_EVENT_SELECTION_CHANGED", bare_ndk_edit_text_event_selection_changed)
+  BARE_NDK_CONSTANT("EDIT_TEXT_EVENT_FOCUS_CHANGED", bare_ndk_edit_text_event_focus_changed)
+  BARE_NDK_CONSTANT("EDIT_TEXT_EVENT_EDITOR_ACTION", bare_ndk_edit_text_event_editor_action)
 }

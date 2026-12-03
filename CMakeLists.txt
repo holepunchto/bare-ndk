@@ -11,7 +11,7 @@ use_java()
 
 fetch_package("github:holepunchto/bare@1.38.0")
 fetch_package("github:holepunchto/libpath#a68d099")
-fetch_package("github:holepunchto/libjstl#ebb1a0b")
+fetch_package("github:holepunchto/libjstl#d38e6bb")
 fetch_package("github:holepunchto/libjnitl#56b4744")
 
 add_bare_module(

@@ -42,7 +42,7 @@ bare_ndk__view_constant(const char *name) {
 // matrix set through `setAnimationMatrix` is drawn but not hit tested. The view
 // would be touched where it is not drawn.
 static void
-bare_ndk_view_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_view_exports(js_env_t *env, js_object_t exports) {
   using drawable_t = java_object_t<"android/graphics/drawable/Drawable">;
 
   BARE_NDK_EXPORT("viewSetBackgroundColor", bare_ndk__method<"android/view/View", "setBackgroundColor", void(int32_t)>)
@@ -105,4 +105,11 @@ bare_ndk_view_exports(js_env_t *env, js_value_t *exports) {
   BARE_NDK_EXPORT("viewSetClipToOutline", bare_ndk__method<"android/view/View", "setClipToOutline", void(bool)>)
   BARE_NDK_EXPORT("viewGetBackground", bare_ndk__method<"android/view/View", "getBackground", drawable_t()>)
   BARE_NDK_EXPORT("viewSetBackground", bare_ndk__method<"android/view/View", "setBackground", void(drawable_t)>)
+
+  BARE_NDK_CONSTANT("VIEW_VISIBLE", bare_ndk__view_constant("VISIBLE"))
+  BARE_NDK_CONSTANT("VIEW_INVISIBLE", bare_ndk__view_constant("INVISIBLE"))
+  BARE_NDK_CONSTANT("VIEW_GONE", bare_ndk__view_constant("GONE"))
+  BARE_NDK_CONSTANT("MEASURE_SPEC_UNSPECIFIED", bare_ndk__measure_spec_constant("UNSPECIFIED"))
+  BARE_NDK_CONSTANT("MEASURE_SPEC_EXACTLY", bare_ndk__measure_spec_constant("EXACTLY"))
+  BARE_NDK_CONSTANT("MEASURE_SPEC_AT_MOST", bare_ndk__measure_spec_constant("AT_MOST"))
 }

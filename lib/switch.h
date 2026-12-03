@@ -36,7 +36,7 @@ bare_ndk_switch_register(JNIEnv *jni) {
 }
 
 static void
-bare_ndk_switch_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_switch_exports(js_env_t *env, js_object_t exports) {
   using drawable_t = java_object_t<"android/graphics/drawable/Drawable">;
   using color_state_list_t = java_object_t<"android/content/res/ColorStateList">;
 
@@ -52,4 +52,7 @@ bare_ndk_switch_exports(js_env_t *env, js_value_t *exports) {
   BARE_NDK_EXPORT("switchSetThumbTintList", bare_ndk__method<"android/widget/Switch", "setThumbTintList", void(color_state_list_t)>)
   BARE_NDK_EXPORT("switchGetTrackTintList", bare_ndk__method<"android/widget/Switch", "getTrackTintList", color_state_list_t()>)
   BARE_NDK_EXPORT("switchSetTrackTintList", bare_ndk__method<"android/widget/Switch", "setTrackTintList", void(color_state_list_t)>)
+
+  BARE_NDK_CONSTANT("SWITCH_EVENT_CHECKED_CHANGED", bare_ndk_switch_event_checked_changed)
+  BARE_NDK_CONSTANT("SWITCH_EVENT_FOCUS_CHANGED", bare_ndk_switch_event_focus_changed)
 }

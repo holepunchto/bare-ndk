@@ -49,9 +49,7 @@ bare_ndk__state(js_env_t *env) {
 }
 
 static void
-bare_ndk__on_state_release(js_env_t *env, void *data, void *finalize_hint) {
-  auto state = static_cast<bare_ndk_state_t *>(data);
-
+bare_ndk__on_state_release(js_env_t *env, bare_ndk_state_t *state) {
   for (bare_ndk_state_t **link = &bare_ndk__states; *link; link = &(*link)->next) {
     if (*link != state) continue;
 
@@ -65,18 +63,18 @@ bare_ndk__on_state_release(js_env_t *env, void *data, void *finalize_hint) {
 }
 
 static bare_ndk_state_t *
-bare_ndk_state_create(js_env_t *env, js_value_t *exports) {
+bare_ndk_state_create(js_env_t *env, js_object_t exports) {
   int err;
 
   auto state = new bare_ndk_state_t();
 
-  state->registry = bare_jni_registry_create(env, exports);
+  state->registry = bare_jni_registry_create(env, static_cast<js_value_t *>(exports));
   state->env = env;
 
   state->next = bare_ndk__states;
   bare_ndk__states = state;
 
-  err = js_add_finalizer(env, exports, state, bare_ndk__on_state_release, nullptr, nullptr);
+  err = js_add_finalizer<bare_ndk__on_state_release>(env, exports, state);
   assert(err == 0);
 
   return state;

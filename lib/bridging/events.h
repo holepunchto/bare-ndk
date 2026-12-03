@@ -20,21 +20,16 @@ bare_ndk__emit(jobject object, const char *event, A... args) {
 
   js_env_t *env = state->env;
 
-  js_handle_scope_t *scope;
-  err = js_open_handle_scope(env, &scope);
-  assert(err == 0);
+  js_scope_t scope(env);
 
   js_value_t *wrapper = bare_jni_lookup(env, state->registry, object);
 
   if (wrapper) {
-    js_value_t *emit;
-    err = js_get_named_property(env, wrapper, "emit", &emit);
+    js_function_t<void, js_receiver_t, const char *, A...> emit;
+    err = js_get_property(env, wrapper, "emit", emit);
     assert(err == 0);
 
-    err = js_call_function(env, js_function_t<void, js_receiver_t, const char *, A...>(emit), js_receiver_t(wrapper), event, args...);
+    err = js_call_function(env, emit, js_receiver_t(wrapper), event, args...);
     assert(err == 0 || err == js_pending_exception);
   }
-
-  err = js_close_handle_scope(env, scope);
-  assert(err == 0);
 }

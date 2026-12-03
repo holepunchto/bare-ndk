@@ -9,7 +9,7 @@
 #include "bridging.h"
 
 static void
-bare_ndk_span_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_span_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("underlineSpanInit", bare_ndk__constructor<"android/text/style/UnderlineSpan", void()>)
   BARE_NDK_EXPORT("strikethroughSpanInit", bare_ndk__constructor<"android/text/style/StrikethroughSpan", void()>)
   BARE_NDK_EXPORT("letterSpacingSpanInit", bare_ndk__constructor<"to/holepunch/bare/ndk/LetterSpacingSpan", void(float)>)

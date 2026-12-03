@@ -24,7 +24,7 @@ bare_ndk_theme_resolve_attribute(js_env_t *env, java_object_t<"android/content/r
 }
 
 static void
-bare_ndk_theme_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_theme_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("themeRebase", bare_ndk__method<"android/content/res/Resources$Theme", "rebase", void()>)
   BARE_NDK_EXPORT("themeResolveAttribute", bare_ndk_theme_resolve_attribute)
 }

@@ -73,8 +73,16 @@ bare_ndk_frame_group_register(JNIEnv *jni) {
 }
 
 static void
-bare_ndk_frame_group_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_frame_group_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("frameGroupInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/FrameGroup">)
   BARE_NDK_EXPORT("frameGroupSetFrame", bare_ndk__method<"to/holepunch/bare/ndk/FrameGroup", "setFrame", void(java_object_t<"android/view/View">, int32_t, int32_t, int32_t, int32_t)>)
   BARE_NDK_EXPORT("frameGroupEventMask", bare_ndk__method<"to/holepunch/bare/ndk/FrameGroup", "setEvents", void(int32_t)>)
+
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_SIZE_CHANGED", bare_ndk_frame_group_event_size_changed)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_INSETS_CHANGED", bare_ndk_frame_group_event_insets_changed)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_CONFIGURATION_CHANGED", bare_ndk_frame_group_event_configuration_changed)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_DOWN", bare_ndk_frame_group_event_down)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_MOVE", bare_ndk_frame_group_event_move)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_UP", bare_ndk_frame_group_event_up)
+  BARE_NDK_CONSTANT("FRAME_GROUP_EVENT_CANCEL", bare_ndk_frame_group_event_cancel)
 }

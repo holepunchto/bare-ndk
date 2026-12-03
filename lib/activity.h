@@ -40,7 +40,7 @@ bare_ndk_activity_set_theme(js_env_t *env, java_object_t<"android/app/Activity">
 }
 
 static void
-bare_ndk_activity_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_activity_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("activityInit", bare_ndk_activity_init)
   BARE_NDK_EXPORT("activityEventMask", bare_ndk__method<"to/holepunch/bare/Activity", "setEvents", void(int32_t)>)
   BARE_NDK_EXPORT("activitySetContentView", bare_ndk__method<"android/app/Activity", "setContentView", void(java_object_t<"android/view/View">)>)
@@ -48,4 +48,6 @@ bare_ndk_activity_exports(js_env_t *env, js_value_t *exports) {
   BARE_NDK_EXPORT("activityGetTheme", bare_ndk__method<"android/app/Activity", "getTheme", java_object_t<"android/content/res/Resources$Theme">()>)
   BARE_NDK_EXPORT("activitySetTheme", bare_ndk_activity_set_theme)
   BARE_NDK_EXPORT("activityGetWindow", bare_ndk__method<"android/app/Activity", "getWindow", java_object_t<"android/view/Window">()>)
+
+  BARE_NDK_CONSTANT("ACTIVITY_EVENT_CONFIGURATION_CHANGED", bare_ndk_activity_event_configuration_changed)
 }

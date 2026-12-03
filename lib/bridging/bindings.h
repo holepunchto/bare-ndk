@@ -76,6 +76,12 @@ static constexpr auto bare_ndk__constructor = &bare_ndk__constructor_t<C, F>::ca
 
 #define BARE_NDK_EXPORT(name, ...) \
   { \
-    int err = js_set_property<__VA_ARGS__, bare_ndk__function_options>(env, js_object_t(exports), name); \
+    int err = js_set_property<__VA_ARGS__, bare_ndk__function_options>(env, exports, name); \
+    assert(err == 0); \
+  }
+
+#define BARE_NDK_CONSTANT(name, value) \
+  { \
+    int err = js_set_property(env, exports, name, int32_t(value)); \
     assert(err == 0); \
   }

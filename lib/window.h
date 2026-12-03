@@ -17,6 +17,6 @@ bare_ndk_window_set_background_drawable_resource(js_env_t *env, java_object_t<"a
 }
 
 static void
-bare_ndk_window_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_window_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("windowSetBackgroundDrawableResource", bare_ndk_window_set_background_drawable_resource)
 }

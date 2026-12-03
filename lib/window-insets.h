@@ -20,6 +20,10 @@ bare_ndk__window_insets_type(const char *name) {
 }
 
 static void
-bare_ndk_window_insets_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_window_insets_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("windowInsetsGetInsets", bare_ndk__method<"android/view/WindowInsets", "getInsets", java_object_t<"android/graphics/Insets">(int32_t)>)
+
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_SYSTEM_BARS", bare_ndk__window_insets_type("systemBars"))
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_DISPLAY_CUTOUT", bare_ndk__window_insets_type("displayCutout"))
+  BARE_NDK_CONSTANT("WINDOW_INSETS_TYPE_IME", bare_ndk__window_insets_type("ime"))
 }

@@ -25,7 +25,7 @@ bare_ndk_gradient_drawable_set_corner_radii(js_env_t *env, java_object_t<"androi
 }
 
 static void
-bare_ndk_drawable_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_drawable_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("gradientDrawableInit", bare_ndk__constructor<"android/graphics/drawable/GradientDrawable", void()>)
   BARE_NDK_EXPORT("gradientDrawableSetColor", bare_ndk__method<"android/graphics/drawable/GradientDrawable", "setColor", void(int32_t)>)
   BARE_NDK_EXPORT("gradientDrawableSetCornerRadius", bare_ndk__method<"android/graphics/drawable/GradientDrawable", "setCornerRadius", void(float)>)

@@ -63,7 +63,7 @@ bare_ndk_alert_dialog_builder__set_button(js_env_t *env, bare_ndk_alert_dialog_b
 }
 
 static void
-bare_ndk_alert_dialog_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_alert_dialog_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("alertDialogBuilderInit", bare_ndk__new_with_context<"to/holepunch/bare/ndk/AlertDialogBuilder">)
   BARE_NDK_EXPORT("alertDialogBuilderSetTitle", bare_ndk_alert_dialog_builder__set_text<"setTitle">)
   BARE_NDK_EXPORT("alertDialogBuilderSetMessage", bare_ndk_alert_dialog_builder__set_text<"setMessage">)
@@ -75,4 +75,10 @@ bare_ndk_alert_dialog_exports(js_env_t *env, js_value_t *exports) {
   BARE_NDK_EXPORT("alertDialogCancel", bare_ndk__method<"android/app/Dialog", "cancel", void()>)
   BARE_NDK_EXPORT("alertDialogDismiss", bare_ndk__method<"android/app/Dialog", "dismiss", void()>)
   BARE_NDK_EXPORT("alertDialogEventMask", bare_ndk__static_method<"to/holepunch/bare/ndk/AlertDialogBuilder", "setEvents", void(java_object_t<"android/content/DialogInterface">, int32_t)>)
+
+  BARE_NDK_CONSTANT("ALERT_DIALOG_EVENT_CLICK", bare_ndk_alert_dialog_event_click)
+  BARE_NDK_CONSTANT("ALERT_DIALOG_EVENT_CANCEL", bare_ndk_alert_dialog_event_cancel)
+  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_POSITIVE", bare_ndk__dialog_interface_constant("BUTTON_POSITIVE"))
+  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_NEGATIVE", bare_ndk__dialog_interface_constant("BUTTON_NEGATIVE"))
+  BARE_NDK_CONSTANT("DIALOG_INTERFACE_BUTTON_NEUTRAL", bare_ndk__dialog_interface_constant("BUTTON_NEUTRAL"))
 }

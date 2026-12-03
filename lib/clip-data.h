@@ -30,7 +30,7 @@ bare_ndk_clip_data_item_coerce_to_text(js_env_t *env, java_object_t<"android/con
 }
 
 static void
-bare_ndk_clip_data_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_clip_data_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("clipDataNewPlainText", bare_ndk_clip_data_new_plain_text)
   BARE_NDK_EXPORT("clipDataGetItemCount", bare_ndk__method<"android/content/ClipData", "getItemCount", int32_t()>)
   BARE_NDK_EXPORT("clipDataGetItemAt", bare_ndk__method<"android/content/ClipData", "getItemAt", java_object_t<"android/content/ClipData$Item">(int32_t)>)

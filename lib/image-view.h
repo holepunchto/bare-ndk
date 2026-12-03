@@ -22,7 +22,7 @@ bare_ndk_image_view_set_scale_type(js_env_t *env, java_object_t<"android/widget/
 }
 
 static void
-bare_ndk_image_view_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_image_view_exports(js_env_t *env, js_object_t exports) {
   using color_state_list_t = java_object_t<"android/content/res/ColorStateList">;
 
   BARE_NDK_EXPORT("imageViewInit", bare_ndk__new_with_context<"android/widget/ImageView">)

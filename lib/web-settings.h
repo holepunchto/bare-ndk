@@ -12,7 +12,7 @@
 #include "bridging.h"
 
 static void
-bare_ndk_web_settings_exports(js_env_t *env, js_value_t *exports) {
+bare_ndk_web_settings_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("webSettingsGetJavaScriptEnabled", bare_ndk__method<"android/webkit/WebSettings", "getJavaScriptEnabled", bool()>)
   BARE_NDK_EXPORT("webSettingsSetJavaScriptEnabled", bare_ndk__method<"android/webkit/WebSettings", "setJavaScriptEnabled", void(bool)>)
   BARE_NDK_EXPORT("webSettingsGetDomStorageEnabled", bare_ndk__method<"android/webkit/WebSettings", "getDomStorageEnabled", bool()>)
