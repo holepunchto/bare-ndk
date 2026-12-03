@@ -1,7 +1,3 @@
-const { type } = require('bare-build/constants')
-
-const { SHARED_LIBRARY } = type
-
 require.asset = require('require-asset')
 
 const prebuilds = {}
@@ -10,7 +6,7 @@ exports.prebuilds = prebuilds
 
 prebuilds['android-x64'] = () => {
   return {
-    type: SHARED_LIBRARY,
+    type: 'shared-library',
     path: require.asset('./prebuilds/android-x64/libbare.so', __filename),
     dependencies: [
       require.asset('./prebuilds/android-x64/bare/classes.dex', __filename),
@@ -21,7 +17,7 @@ prebuilds['android-x64'] = () => {
 
 prebuilds['android-ia32'] = () => {
   return {
-    type: SHARED_LIBRARY,
+    type: 'shared-library',
     path: require.asset('./prebuilds/android-ia32/libbare.so', __filename),
     dependencies: [
       require.asset('./prebuilds/android-ia32/bare/classes.dex', __filename),
@@ -32,7 +28,7 @@ prebuilds['android-ia32'] = () => {
 
 prebuilds['android-arm64'] = () => {
   return {
-    type: SHARED_LIBRARY,
+    type: 'shared-library',
     path: require.asset('./prebuilds/android-arm64/libbare.so', __filename),
     dependencies: [
       require.asset('./prebuilds/android-arm64/bare/classes.dex', __filename),
@@ -43,7 +39,7 @@ prebuilds['android-arm64'] = () => {
 
 prebuilds['android-arm'] = () => {
   return {
-    type: SHARED_LIBRARY,
+    type: 'shared-library',
     path: require.asset('./prebuilds/android-arm/libbare.so', __filename),
     dependencies: [
       require.asset('./prebuilds/android-arm/bare/classes.dex', __filename),
