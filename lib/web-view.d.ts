@@ -3,7 +3,7 @@ import NDKWebSettings = require('./web-settings')
 
 /** A view that shows web content, as an `android.webkit.WebView`. */
 interface NDKWebView extends NDKView {
-  readonly settings: NDKWebSettings
+  getSettings(): NDKWebSettings
 
   loadUrl(url: string): this
 

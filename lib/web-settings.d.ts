@@ -2,11 +2,17 @@ import NDKObject = require('./object')
 
 /** The settings of a web view, as an `android.webkit.WebSettings`. */
 interface NDKWebSettings extends NDKObject {
-  javaScriptEnabled: boolean
+  getJavaScriptEnabled(): boolean
 
-  domStorageEnabled: boolean
+  setJavaScriptEnabled(javaScriptEnabled: boolean): this
 
-  userAgentString: string
+  getDomStorageEnabled(): boolean
+
+  setDomStorageEnabled(domStorageEnabled: boolean): this
+
+  getUserAgentString(): string
+
+  setUserAgentString(userAgentString: string): this
 }
 
 declare class NDKWebSettings {

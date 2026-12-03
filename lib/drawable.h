@@ -200,29 +200,7 @@ bare_ndk_drawable_bounds(js_env_t *env, js_callback_info_t *info) {
   if (err < 0) return nullptr;
 
   if (argc == 1) {
-    auto bounds = drawable.get_class().get_method<java_object_t<"android/graphics/Rect">()>("getBounds")(drawable);
-
-    auto type = bounds.get_class();
-
-    js_value_t *result;
-    err = js_create_object(env, &result);
-    assert(err == 0);
-
-#define V(name) \
-  { \
-    js_value_t *value; \
-    err = js_create_int32(env, bounds.get(type.get_field<int32_t>(name)), &value); \
-    assert(err == 0); \
-    err = js_set_named_property(env, result, name, value); \
-    assert(err == 0); \
-  }
-    V("left")
-    V("top")
-    V("right")
-    V("bottom")
-#undef V
-
-    return result;
+    return bare_ndk__rect(env, drawable.get_class().get_method<java_object_t<"android/graphics/Rect">()>("getBounds")(drawable));
   }
 
   int32_t edges[4];

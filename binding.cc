@@ -23,7 +23,6 @@
 #include "lib/spannable-string-builder.h"
 #include "lib/system-clock.h"
 #include "lib/text-view.h"
-#include "lib/text.h"
 #include "lib/theme.h"
 #include "lib/typeface.h"
 #include "lib/view-group.h"
@@ -86,7 +85,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("resourcesDisplayMetrics", bare_ndk_resources_display_metrics)
   V("resourcesConfiguration", bare_ndk_resources_configuration)
 
-  V("uiModeManagerApplicationNightMode", bare_ndk_ui_mode_manager_application_night_mode)
+  V("uiModeManagerInit", bare_ndk_ui_mode_manager_init)
+  V("uiModeManagerSetApplicationNightMode", bare_ndk_ui_mode_manager_set_application_night_mode)
 
   V("alertDialogBuilderInit", bare_ndk_alert_dialog_builder_init)
   V("alertDialogBuilderSetTitle", bare_ndk_alert_dialog_builder_set_title)
@@ -103,6 +103,7 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("clipDataGetItemAt", bare_ndk_clip_data_get_item_at)
   V("clipDataItemCoerceToText", bare_ndk_clip_data_item_coerce_to_text)
 
+  V("clipboardManagerInit", bare_ndk_clipboard_manager_init)
   V("clipboardManagerSetPrimaryClip", bare_ndk_clipboard_manager_set_primary_clip)
   V("clipboardManagerGetPrimaryClip", bare_ndk_clipboard_manager_get_primary_clip)
   V("clipboardManagerHasPrimaryClip", bare_ndk_clipboard_manager_has_primary_clip)
@@ -164,8 +165,6 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("frameGroupSetFrame", bare_ndk_frame_group_set_frame)
   V("frameGroupEventMask", bare_ndk_frame_group_event_mask)
 
-  V("textMeasure", bare_ndk_text_measure)
-  V("textMeasureSpanned", bare_ndk_text_measure_spanned)
 
   V("spannableStringBuilderInit", bare_ndk_spannable_string_builder_init)
   V("spannableStringBuilderAppend", bare_ndk_spannable_string_builder_append)
@@ -248,6 +247,7 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("textViewTextSize", bare_ndk_text_view_text_size)
   V("textViewLineHeight", bare_ndk_text_view_line_height)
   V("textViewMaxLines", bare_ndk_text_view_max_lines)
+  V("textViewLineCount", bare_ndk_text_view_line_count)
   V("textViewEllipsize", bare_ndk_text_view_ellipsize)
   V("textViewLineSpacing", bare_ndk_text_view_line_spacing)
   V("textViewLineSpacingExtra", bare_ndk_text_view_line_spacing_extra)

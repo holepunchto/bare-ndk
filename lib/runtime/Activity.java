@@ -29,7 +29,7 @@ public final class Activity extends android.app.Activity {
   resume();
 
   private native void
-  onConfiguration();
+  onConfiguration(Configuration configuration);
 
   public void
   setEvents(int events) {
@@ -68,7 +68,7 @@ public final class Activity extends android.app.Activity {
   onConfigurationChanged(Configuration configuration) {
     super.onConfigurationChanged(configuration);
 
-    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration();
+    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration(configuration);
   }
 
   protected void

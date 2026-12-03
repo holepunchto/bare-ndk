@@ -49,15 +49,8 @@ bare_ndk_image_view_set_image_bitmap(js_env_t *env, js_callback_info_t *info) {
   if (err < 0) return nullptr;
 
   java_object_t<"android/graphics/Bitmap"> bitmap;
-
-  js_value_type_t type;
-  err = js_typeof(env, argv[1], &type);
-  assert(err == 0);
-
-  if (type != js_null) {
-    err = bare_ndk__read_object(env, state, argv[1], "bitmap", &bitmap);
-    if (err < 0) return nullptr;
-  }
+  err = bare_ndk__read_optional_object(env, state, argv[1], "bitmap", &bitmap);
+  if (err < 0) return nullptr;
 
   view.get_class().get_method<void(java_object_t<"android/graphics/Bitmap">)>("setImageBitmap")(view, bitmap);
 

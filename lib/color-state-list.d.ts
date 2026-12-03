@@ -3,7 +3,7 @@ import NDKObject = require('./object')
 /** Colours for the states of a view, as an `android.content.res.ColorStateList`. */
 interface NDKColorStateList extends NDKObject {
   /** The colour for a state that has none of its own. */
-  readonly defaultColor: number
+  getDefaultColor(): number
 }
 
 declare class NDKColorStateList {

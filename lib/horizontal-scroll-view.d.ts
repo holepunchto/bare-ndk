@@ -9,7 +9,7 @@ declare class NDKHorizontalScrollView {
 
 declare namespace NDKHorizontalScrollView {
   export interface Events {
-    scrollChanged: [x: number, y: number]
+    scrollChanged: [x: number, y: number, oldX: number, oldY: number]
   }
 }
 

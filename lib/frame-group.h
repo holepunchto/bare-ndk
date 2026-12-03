@@ -23,8 +23,8 @@ enum {
 // Called by Android, so it is registered on the Java class instead of exported.
 // The registry finds the wrapper for the receiver.
 static void
-bare_ndk_frame_group__on_resize(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver, int32_t width, int32_t height) {
-  bare_ndk__emit(receiver, "sizeChanged", 2, (const double[]) {static_cast<double>(width), static_cast<double>(height)});
+bare_ndk_frame_group__on_resize(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver, int32_t width, int32_t height, int32_t old_width, int32_t old_height) {
+  bare_ndk__emit(receiver, "sizeChanged", 4, (const double[]) {double(width), double(height), double(old_width), double(old_height)});
 }
 
 static void
@@ -57,8 +57,12 @@ bare_ndk_frame_group__on_insets(java_env_t env, java_object_t<"to/holepunch/bare
 }
 
 static void
-bare_ndk_frame_group__on_configuration(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver) {
-  bare_ndk__emit(receiver, "configurationChanged", 0, nullptr);
+bare_ndk_frame_group__on_configuration(java_env_t env, java_object_t<"to/holepunch/bare/ndk/FrameGroup"> receiver, java_object_t<"android/content/res/Configuration"> configuration) {
+  bare_ndk__emit_with(receiver, "configurationChanged", [&](js_env_t *env, js_value_t **argv) {
+    argv[0] = bare_ndk__configuration(env, configuration);
+
+    return 1;
+  });
 }
 
 static void

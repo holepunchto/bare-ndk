@@ -330,7 +330,7 @@ bare_ndk_view_background(js_env_t *env, js_callback_info_t *info) {
   }
 
   java_object_t<"android/graphics/drawable/Drawable"> drawable;
-  err = bare_ndk__read_object(env, state, argv[1], "drawable", &drawable);
+  err = bare_ndk__read_optional_object(env, state, argv[1], "drawable", &drawable);
   if (err < 0) return nullptr;
 
   view.get_class().get_method<void(java_object_t<"android/graphics/drawable/Drawable">)>("setBackground")(view, drawable);
@@ -431,20 +431,16 @@ bare_ndk_view_location_in_window(js_env_t *env, js_callback_info_t *info) {
 
   view.get_class().get_method<void(java_array_t<int>)>("getLocationInWindow")(view, location);
 
-  js_value_t *result;
-  err = js_create_object(env, &result);
-  assert(err == 0);
-
-  const char *names[] = {"x", "y"};
+  js_value_t *elements[2];
 
   for (uint32_t i = 0; i < 2; i++) {
-    js_value_t *value;
-    err = js_create_int32(env, location[i], &value);
-    assert(err == 0);
-
-    err = js_set_named_property(env, result, names[i], value);
+    err = js_create_int32(env, location[i], &elements[i]);
     assert(err == 0);
   }
+
+  js_value_t *result;
+  err = js_create_array_with_elements(env, elements, 2, &result);
+  assert(err == 0);
 
   return result;
 }

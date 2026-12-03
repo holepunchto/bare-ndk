@@ -4,12 +4,15 @@ import AlertDialog = require('./lib/alert-dialog')
 import Bitmap = require('./lib/bitmap')
 import BitmapFactory = require('./lib/bitmap-factory')
 import Choreographer = require('./lib/choreographer')
-import * as ClipboardManager from './lib/clipboard-manager'
+import ClipboardManager = require('./lib/clipboard-manager')
 import ClipData = require('./lib/clip-data')
 import ColorStateList = require('./lib/color-state-list')
+import * as Configuration from './lib/configuration'
+import * as DialogInterface from './lib/dialog-interface'
 import * as DisplayMetrics from './lib/display-metrics'
 import Drawable = require('./lib/drawable')
 import EditText = require('./lib/edit-text')
+import * as EditorInfo from './lib/editor-info'
 import ProgressBar = require('./lib/progress-bar')
 import Switch = require('./lib/switch')
 import ForegroundColorSpan = require('./lib/foreground-color-span')
@@ -19,19 +22,24 @@ import UnderlineSpan = require('./lib/underline-span')
 import FrameCallback = require('./lib/frame-callback')
 import FrameGroup = require('./lib/frame-group')
 import GradientDrawable = require('./lib/gradient-drawable')
+import * as Gravity from './lib/gravity'
 import HorizontalScrollView = require('./lib/horizontal-scroll-view')
 import ImageView = require('./lib/image-view')
+import * as InputType from './lib/input-type'
+import * as Layout from './lib/layout'
 import MotionEvent = require('./lib/motion-event')
 import Resources = require('./lib/resources')
 import ScrollView = require('./lib/scroll-view')
 import * as Spanned from './lib/spanned'
 import SpannableStringBuilder = require('./lib/spannable-string-builder')
 import * as SystemClock from './lib/system-clock'
+import * as TextUtils from './lib/text-utils'
 import TextView = require('./lib/text-view')
 import Theme = require('./lib/theme')
+import * as TypedValue from './lib/typed-value'
 import Typeface = require('./lib/typeface')
 import TypefaceSpan = require('./lib/typeface-span')
-import * as UiModeManager from './lib/ui-mode-manager'
+import UiModeManager = require('./lib/ui-mode-manager')
 import View = require('./lib/view')
 import ViewGroup = require('./lib/view-group')
 import WebSettings = require('./lib/web-settings')
@@ -39,7 +47,6 @@ import WebView = require('./lib/web-view')
 import Window = require('./lib/window')
 import WindowInsets = require('./lib/window-insets')
 import WindowInsetsController = require('./lib/window-insets-controller')
-import * as text from './lib/text'
 
 export {
   AbsoluteSizeSpan,
@@ -51,9 +58,12 @@ export {
   ClipboardManager,
   ClipData,
   ColorStateList,
+  Configuration,
+  DialogInterface,
   DisplayMetrics,
   Drawable,
   EditText,
+  EditorInfo,
   ProgressBar,
   Switch,
   ForegroundColorSpan,
@@ -63,16 +73,21 @@ export {
   FrameCallback,
   FrameGroup,
   GradientDrawable,
+  Gravity,
   HorizontalScrollView,
   ImageView,
+  InputType,
+  Layout,
   MotionEvent,
   Resources,
   ScrollView,
   Spanned,
   SpannableStringBuilder,
   SystemClock,
+  TextUtils,
   TextView,
   Theme,
+  TypedValue,
   Typeface,
   TypefaceSpan,
   UiModeManager,
@@ -82,6 +97,5 @@ export {
   WebView,
   Window,
   WindowInsets,
-  WindowInsetsController,
-  text
+  WindowInsetsController
 }

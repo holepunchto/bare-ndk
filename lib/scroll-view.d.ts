@@ -9,7 +9,7 @@ declare class NDKScrollView {
 
 declare namespace NDKScrollView {
   export interface Events {
-    scrollChanged: [x: number, y: number]
+    scrollChanged: [x: number, y: number, oldX: number, oldY: number]
   }
 }
 

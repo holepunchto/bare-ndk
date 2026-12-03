@@ -14,22 +14,22 @@ enum {
 };
 
 static void
-bare_ndk_scroll_group__on_scroll(java_env_t env, java_object_t<"to/holepunch/bare/ndk/ScrollGroup"> receiver, int32_t x, int32_t y) {
-  bare_ndk__emit(receiver, "scrollChanged", 2, (const double[]) {static_cast<double>(x), static_cast<double>(y)});
+bare_ndk_scroll_view__on_scroll(java_env_t env, java_object_t<"to/holepunch/bare/ndk/ScrollView"> receiver, int32_t x, int32_t y, int32_t old_x, int32_t old_y) {
+  bare_ndk__emit(receiver, "scrollChanged", 4, (const double[]) {double(x), double(y), double(old_x), double(old_y)});
 }
 
 static void
-bare_ndk_horizontal_scroll_group__on_scroll(java_env_t env, java_object_t<"to/holepunch/bare/ndk/HorizontalScrollGroup"> receiver, int32_t x, int32_t y) {
-  bare_ndk__emit(receiver, "scrollChanged", 2, (const double[]) {static_cast<double>(x), static_cast<double>(y)});
+bare_ndk_horizontal_scroll_view__on_scroll(java_env_t env, java_object_t<"to/holepunch/bare/ndk/HorizontalScrollView"> receiver, int32_t x, int32_t y, int32_t old_x, int32_t old_y) {
+  bare_ndk__emit(receiver, "scrollChanged", 4, (const double[]) {double(x), double(y), double(old_x), double(old_y)});
 }
 
 static void
 bare_ndk_scroll_view_register(JNIEnv *jni) {
-  java_class_t<"to/holepunch/bare/ndk/ScrollGroup">(jni, bare_ndk__class<"to/holepunch/bare/ndk/ScrollGroup">(jni))
-    .register_natives(java_native_method_t<bare_ndk_scroll_group__on_scroll>("onScroll"));
+  java_class_t<"to/holepunch/bare/ndk/ScrollView">(jni, bare_ndk__class<"to/holepunch/bare/ndk/ScrollView">(jni))
+    .register_natives(java_native_method_t<bare_ndk_scroll_view__on_scroll>("onScroll"));
 
-  java_class_t<"to/holepunch/bare/ndk/HorizontalScrollGroup">(jni, bare_ndk__class<"to/holepunch/bare/ndk/HorizontalScrollGroup">(jni))
-    .register_natives(java_native_method_t<bare_ndk_horizontal_scroll_group__on_scroll>("onScroll"));
+  java_class_t<"to/holepunch/bare/ndk/HorizontalScrollView">(jni, bare_ndk__class<"to/holepunch/bare/ndk/HorizontalScrollView">(jni))
+    .register_natives(java_native_method_t<bare_ndk_horizontal_scroll_view__on_scroll>("onScroll"));
 }
 
 static js_value_t *
@@ -44,7 +44,7 @@ bare_ndk_scroll_view_init(js_env_t *env, js_callback_info_t *info) {
 
   auto context = java_object_t<"android/content/Context">(jni, bare_native_activity->clazz);
 
-  auto init = java_class_t<"to/holepunch/bare/ndk/ScrollGroup">(jni, bare_ndk__class<"to/holepunch/bare/ndk/ScrollGroup">(jni));
+  auto init = java_class_t<"to/holepunch/bare/ndk/ScrollView">(jni, bare_ndk__class<"to/holepunch/bare/ndk/ScrollView">(jni));
 
   return bare_ndk__tag(env, state, init(context));
 }
@@ -92,7 +92,7 @@ bare_ndk_horizontal_scroll_view_init(js_env_t *env, js_callback_info_t *info) {
 
   auto context = java_object_t<"android/content/Context">(jni, bare_native_activity->clazz);
 
-  auto init = java_class_t<"to/holepunch/bare/ndk/HorizontalScrollGroup">(jni, bare_ndk__class<"to/holepunch/bare/ndk/HorizontalScrollGroup">(jni));
+  auto init = java_class_t<"to/holepunch/bare/ndk/HorizontalScrollView">(jni, bare_ndk__class<"to/holepunch/bare/ndk/HorizontalScrollView">(jni));
 
   return bare_ndk__tag(env, state, init(context));
 }

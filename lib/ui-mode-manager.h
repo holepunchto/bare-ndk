@@ -11,22 +11,12 @@
 #include "activity.h"
 #include "bridging.h"
 
-// Looked up each time instead of kept, because a system service belongs to the
-// context.
 static js_value_t *
-bare_ndk_ui_mode_manager_application_night_mode(js_env_t *env, js_callback_info_t *info) {
+bare_ndk_ui_mode_manager_init(js_env_t *env, js_callback_info_t *info) {
   int err;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  int32_t mode;
-  err = js_get_value(env, js_number_t(argv[0]), mode);
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
   assert(err == 0);
 
   JNIEnv *jni = bare_jni_env();
@@ -37,11 +27,34 @@ bare_ndk_ui_mode_manager_application_night_mode(js_env_t *env, js_callback_info_
     context, "uimode"
   );
 
-  auto manager = java_object_t<"android/app/UiModeManager">(jni, service);
+  return bare_ndk__tag(env, state, java_object_t<"android/app/UiModeManager">(jni, service));
+}
 
-  auto methods = java_class_t<"android/app/UiModeManager">(jni, bare_ndk__class<"android/app/UiModeManager">(jni));
+static js_value_t *
+bare_ndk_ui_mode_manager_set_application_night_mode(js_env_t *env, js_callback_info_t *info) {
+  int err;
 
-  methods.get_method<void(int32_t)>("setApplicationNightMode")(manager, mode);
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
+  assert(err == 0);
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  java_object_t<"android/app/UiModeManager"> manager;
+  err = bare_ndk__read_object(env, state, argv[0], "uiModeManager", &manager);
+  if (err < 0) return nullptr;
+
+  int32_t mode;
+  err = js_get_value(env, js_number_t(argv[1]), mode);
+  assert(err == 0);
+
+  manager.get_class().get_method<void(int32_t)>("setApplicationNightMode")(manager, mode);
 
   return nullptr;
 }

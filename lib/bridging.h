@@ -3,6 +3,9 @@
 #include <assert.h>
 #include <jnitl/std.h>
 #include <js.h>
+#include <jstl.h>
+#include <jstl/std.h>
+#include <optional>
 #include <stdint.h>
 #include <string>
 #include <utf.h>
@@ -17,12 +20,6 @@ typedef struct bare_ndk_state_s bare_ndk_state_t;
 struct bare_ndk_state_s {
   bare_jni_registry_t *registry;
   js_env_t *env;
-
-  // Text is measured with a real `TextView`, rather than a `Paint` and a
-  // `StaticLayout`, so it uses the same defaults as the view that draws it.
-  jobject measured;
-  jobject typeface;
-  float text_size;
 
   bare_ndk_state_t *next;
 };
@@ -52,11 +49,6 @@ bare_ndk__on_state_release(js_env_t *env, void *data, void *finalize_hint) {
     *link = state->next;
     break;
   }
-
-  JNIEnv *jni = bare_jni_env();
-
-  if (state->measured) jni->DeleteGlobalRef(state->measured);
-  if (state->typeface) jni->DeleteGlobalRef(state->typeface);
 
   bare_jni_registry_release(state->registry);
 
@@ -114,6 +106,32 @@ bare_ndk__read_object(js_env_t *env, bare_ndk_state_t *state, js_value_t *value,
   return 0;
 }
 
+// Bindings take `undefined` where Java takes `null`, so an optional value reads
+// as `std::nullopt` from `undefined`.
+template <typename T>
+static int
+bare_ndk__read_value(js_env_t *env, js_value_t *value, T &result) {
+  return js_type_info_t<T>::template unmarshall<js_type_options_t{}>(env, value, result);
+}
+
+template <java_class_name_t N>
+static int
+bare_ndk__read_optional_object(js_env_t *env, bare_ndk_state_t *state, js_value_t *value, const char *name, java_object_t<N> *result) {
+  int err;
+
+  std::optional<js_handle_t> handle;
+  err = bare_ndk__read_value(env, value, handle);
+  if (err < 0) return err;
+
+  if (!handle) {
+    *result = java_object_t<N>();
+
+    return 0;
+  }
+
+  return bare_ndk__read_object(env, state, static_cast<js_value_t *>(*handle), name, result);
+}
+
 template <java_class_name_t N>
 static js_value_t *
 bare_ndk__tag(js_env_t *env, bare_ndk_state_t *state, const java_object_t<N> &object) {
@@ -167,24 +185,19 @@ bare_ndk__object_property(js_env_t *env, js_callback_info_t *info, const char *g
   }
 
   java_object_t<T> value;
-
-  js_value_type_t type;
-  err = js_typeof(env, argv[1], &type);
-  assert(err == 0);
-
-  if (type != js_null) {
-    err = bare_ndk__read_object(env, state, argv[1], "value", &value);
-    if (err < 0) return nullptr;
-  }
+  err = bare_ndk__read_optional_object(env, state, argv[1], "value", &value);
+  if (err < 0) return nullptr;
 
   object.get_class().template get_method<void(java_object_t<T>)>(setter)(object, value);
 
   return nullptr;
 }
 
-// Emit `event` with `text` followed by `args`.
+// Emit `event` with the arguments that `build` writes to `argv`, inside the
+// handle scope of the call. `build` returns how many it wrote.
+template <typename F>
 static void
-bare_ndk__emit_text(jobject object, const char *event, const std::string &text, size_t argc, const int32_t args[]) {
+bare_ndk__emit_with(jobject object, const char *event, F build) {
   int err;
 
   bare_ndk_state_t *state = bare_ndk__state(object);
@@ -206,20 +219,14 @@ bare_ndk__emit_text(jobject object, const char *event, const std::string &text, 
 
     js_value_t *argv[8];
 
-    assert(argc + 2 <= 8);
-
     err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(event), (size_t) -1, &argv[0]);
     assert(err == 0);
 
-    err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(text.c_str()), text.size(), &argv[1]);
-    assert(err == 0);
+    size_t argc = build(env, &argv[1]);
 
-    for (size_t i = 0; i < argc; i++) {
-      err = js_create_int32(env, args[i], &argv[i + 2]);
-      assert(err == 0);
-    }
+    assert(argc + 1 <= 8);
 
-    err = js_call_function(env, wrapper, emit, argc + 2, argv, nullptr);
+    err = js_call_function(env, wrapper, emit, argc + 1, argv, nullptr);
     assert(err == 0 || err == js_pending_exception);
   }
 
@@ -229,41 +236,89 @@ bare_ndk__emit_text(jobject object, const char *event, const std::string &text, 
 
 static void
 bare_ndk__emit(jobject object, const char *event, size_t argc, const double args[]) {
-  int err;
-
-  bare_ndk_state_t *state = bare_ndk__state(object);
-
-  if (state == nullptr) return;
-
-  js_env_t *env = state->env;
-
-  js_handle_scope_t *scope;
-  err = js_open_handle_scope(env, &scope);
-  assert(err == 0);
-
-  js_value_t *wrapper = bare_jni_lookup(env, state->registry, object);
-
-  if (wrapper) {
-    js_value_t *emit;
-    err = js_get_named_property(env, wrapper, "emit", &emit);
-    assert(err == 0);
-
-    js_value_t *argv[8];
-
-    assert(argc + 1 <= 8);
-
-    err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(event), (size_t) -1, &argv[0]);
-    assert(err == 0);
-
+  bare_ndk__emit_with(object, event, [&](js_env_t *env, js_value_t **argv) {
     for (size_t i = 0; i < argc; i++) {
-      err = js_create_double(env, args[i], &argv[i + 1]);
+      int err = js_create_double(env, args[i], &argv[i]);
       assert(err == 0);
     }
 
-    err = js_call_function(env, wrapper, emit, argc + 1, argv, nullptr);
-    assert(err == 0 || err == js_pending_exception);
+    return argc;
+  });
+}
+
+// Emit `event` with `text` followed by `args`.
+static void
+bare_ndk__emit_text(jobject object, const char *event, const std::string &text, size_t argc, const int32_t args[]) {
+  bare_ndk__emit_with(object, event, [&](js_env_t *env, js_value_t **argv) {
+    int err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(text.c_str()), text.size(), &argv[0]);
+    assert(err == 0);
+
+    for (size_t i = 0; i < argc; i++) {
+      err = js_create_int32(env, args[i], &argv[i + 1]);
+      assert(err == 0);
+    }
+
+    return argc + 1;
+  });
+}
+
+// A `Rect` as a plain object with the same fields, or `null`.
+static js_value_t *
+bare_ndk__rect(js_env_t *env, java_object_t<"android/graphics/Rect"> rect) {
+  int err;
+
+  js_value_t *result;
+
+  if (static_cast<jobject>(rect) == nullptr) {
+    err = js_get_null(env, &result);
+    assert(err == 0);
+
+    return result;
   }
 
-  err = js_close_handle_scope(env, scope);
+  err = js_create_object(env, &result);
   assert(err == 0);
+
+  auto type = rect.get_class();
+
+  for (auto name : {"left", "top", "right", "bottom"}) {
+    js_value_t *value;
+    err = js_create_int32(env, rect.get(type.get_field<int32_t>(name)), &value);
+    assert(err == 0);
+
+    err = js_set_named_property(env, result, name, value);
+    assert(err == 0);
+  }
+
+  return result;
+}
+
+// A `Configuration` as a plain object with the fields the module reads.
+static js_value_t *
+bare_ndk__configuration(js_env_t *env, java_object_t<"android/content/res/Configuration"> configuration) {
+  int err;
+
+  auto type = configuration.get_class();
+
+  js_value_t *result;
+  err = js_create_object(env, &result);
+  assert(err == 0);
+
+  for (auto name : {"uiMode", "orientation", "densityDpi", "screenWidthDp", "screenHeightDp", "smallestScreenWidthDp"}) {
+    js_value_t *value;
+    err = js_create_int32(env, configuration.get(type.get_field<int32_t>(name)), &value);
+    assert(err == 0);
+
+    err = js_set_named_property(env, result, name, value);
+    assert(err == 0);
+  }
+
+  js_value_t *scale;
+  err = js_create_double(env, configuration.get(type.get_field<float>("fontScale")), &scale);
+  assert(err == 0);
+
+  err = js_set_named_property(env, result, "fontScale", scale);
+  assert(err == 0);
+
+  return result;
 }

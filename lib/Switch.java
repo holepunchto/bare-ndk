@@ -28,7 +28,7 @@ public final class Switch extends android.widget.Switch implements CompoundButto
   onChecked(boolean checked);
 
   private native void
-  onFocus(boolean focused);
+  onFocus(boolean focused, int direction, Rect previous);
 
   @Override
   public void
@@ -41,6 +41,6 @@ public final class Switch extends android.widget.Switch implements CompoundButto
   onFocusChanged(boolean focused, int direction, Rect previous) {
     super.onFocusChanged(focused, direction, previous);
 
-    if ((events & EVENT_FOCUS_CHANGED) != 0) onFocus(focused);
+    if ((events & EVENT_FOCUS_CHANGED) != 0) onFocus(focused, direction, previous);
   }
 }

@@ -1,8 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const Pointer = require('bare-pointer')
 const { FrameGroup, GradientDrawable, View } = require('..')
-const { mount, place } = require('./helpers')
+const { afterAnimationFrame, mount, place, Pointer } = require('./helpers')
 
 test('cannot construct a plain view', (t) => {
   t.throws(() => new View(), TypeError)
@@ -11,13 +9,13 @@ test('cannot construct a plain view', (t) => {
 test('has no size until laid out', async (t) => {
   const group = new FrameGroup()
 
-  t.equal(group.width, 0, 'no width')
-  t.equal(group.height, 0, 'no height')
+  t.equal(group.getWidth(), 0, 'no width')
+  t.equal(group.getHeight(), 0, 'no height')
 
   await mount(t, group, 200, 100)
 
-  t.equal(group.width, 200, 'width')
-  t.equal(group.height, 100, 'height')
+  t.equal(group.getWidth(), 200, 'width')
+  t.equal(group.getHeight(), 100, 'height')
 })
 
 test('places a child at an exact frame', async (t) => {
@@ -29,12 +27,12 @@ test('places a child at an exact frame', async (t) => {
 
   await mount(t, group)
 
-  const outer = group.locationInWindow
-  const inner = child.locationInWindow
+  const [outerX, outerY] = group.getLocationInWindow()
+  const [innerX, innerY] = child.getLocationInWindow()
 
   t.deepStrictEqual(
-    { x: inner.x - outer.x, y: inner.y - outer.y, width: child.width, height: child.height },
-    { x: 30, y: 40, width: 50, height: 60 }
+    [innerX - outerX, innerY - outerY, child.getWidth(), child.getHeight()],
+    [30, 40, 50, 60]
   )
 })
 
@@ -44,15 +42,18 @@ test('finds the root of its hierarchy', async (t) => {
 
   group.addView(child)
 
-  t.ok(child.rootView === group, 'the topmost group before attaching')
+  t.ok(child.getRootView() === group, 'the topmost group before attaching')
 
   await mount(t, group)
 
-  const root = child.rootView
+  const root = child.getRootView()
 
   t.ok(root !== group, 'the window once attached')
-  t.ok(group.rootView === root, 'the same for every view in it')
-  t.ok(root.width >= group.width && root.height >= group.height, 'around the group')
+  t.ok(group.getRootView() === root, 'the same for every view in it')
+  t.ok(
+    root.getWidth() >= group.getWidth() && root.getHeight() >= group.getHeight(),
+    'around the group'
+  )
 })
 
 test('emits when the size of a group changes', async (t) => {
@@ -60,7 +61,7 @@ test('emits when the size of a group changes', async (t) => {
 
   const sizes = []
 
-  group.on('sizeChanged', (width, height) => sizes.push([width, height]))
+  group.on('sizeChanged', (...args) => sizes.push(args))
 
   const root = await mount(t, group, 200, 100)
 
@@ -69,8 +70,8 @@ test('emits when the size of a group changes', async (t) => {
   await afterAnimationFrame()
 
   t.deepStrictEqual(sizes, [
-    [200, 100],
-    [300, 150]
+    [200, 100, 0, 0],
+    [300, 150, 200, 100]
   ])
 })
 
@@ -87,8 +88,8 @@ test('adds a child at an index', async (t) => {
 
   await mount(t, group)
 
-  t.equal(a.width, 10, 'first')
-  t.equal(b.width, 20, 'second')
+  t.equal(a.getWidth(), 10, 'first')
+  t.equal(b.getWidth(), 20, 'second')
 
   t.ok(group.removeView(a) === group, 'returns the group')
 })
@@ -99,44 +100,45 @@ test('scrolls the content of a view', async (t) => {
   await mount(t, group)
 
   t.ok(group.scrollTo(10, 20) === group, 'returns the view')
-  t.equal(group.scrollX, 10, 'x')
-  t.equal(group.scrollY, 20, 'y')
+  t.equal(group.getScrollX(), 10, 'x')
+  t.equal(group.getScrollY(), 20, 'y')
 })
 
 test('disables a view', (t) => {
   const group = new FrameGroup()
 
-  t.equal(group.enabled, true, 'enabled')
+  t.equal(group.isEnabled(), true, 'enabled')
 
-  group.enabled = false
+  group.setEnabled(false)
 
-  t.equal(group.enabled, false, 'disabled')
+  t.equal(group.isEnabled(), false, 'disabled')
 })
 
 test('sets the look of a view', (t) => {
   const group = new FrameGroup()
 
-  t.equal(group.background, null, 'no background')
-  t.equal(group.visibility, View.VISIBLE, 'visible')
-  t.equal(group.alpha, 1, 'opaque')
+  t.equal(group.getBackground(), null, 'no background')
+  t.equal(group.getVisibility(), View.VISIBLE, 'visible')
+  t.equal(group.getAlpha(), 1, 'opaque')
 
-  group.alpha = 0.5
-  group.visibility = View.GONE
-  group.elevation = 4
-  group.outlineAmbientShadowColor = 0xff102030
-  group.outlineSpotShadowColor = 0xff405060
-  group.clipToOutline = true
-  group.clipChildren = false
-  group.defaultFocusHighlightEnabled = false
+  group
+    .setAlpha(0.5)
+    .setVisibility(View.GONE)
+    .setElevation(4)
+    .setOutlineAmbientShadowColor(0xff102030)
+    .setOutlineSpotShadowColor(0xff405060)
+    .setClipToOutline(true)
+    .setClipChildren(false)
+    .setDefaultFocusHighlightEnabled(false)
 
-  t.equal(group.alpha, 0.5, 'alpha')
-  t.equal(group.visibility, View.GONE, 'gone')
-  t.equal(group.elevation, 4, 'elevation')
-  t.equal(group.outlineAmbientShadowColor >>> 0, 0xff102030, 'ambient shadow')
-  t.equal(group.outlineSpotShadowColor >>> 0, 0xff405060, 'spot shadow')
-  t.equal(group.clipToOutline, true, 'clipped to the outline')
-  t.equal(group.clipChildren, false, 'children not clipped')
-  t.equal(group.defaultFocusHighlightEnabled, false, 'no focus highlight')
+  t.equal(group.getAlpha(), 0.5, 'alpha')
+  t.equal(group.getVisibility(), View.GONE, 'gone')
+  t.equal(group.getElevation(), 4, 'elevation')
+  t.equal(group.getOutlineAmbientShadowColor() >>> 0, 0xff102030, 'ambient shadow')
+  t.equal(group.getOutlineSpotShadowColor() >>> 0, 0xff405060, 'spot shadow')
+  t.equal(group.getClipToOutline(), true, 'clipped to the outline')
+  t.equal(group.getClipChildren(), false, 'children not clipped')
+  t.equal(group.getDefaultFocusHighlightEnabled(), false, 'no focus highlight')
 })
 
 test('keeps the background wrapper', (t) => {
@@ -146,38 +148,43 @@ test('keeps the background wrapper', (t) => {
   background.setColor(0xff0000ff).setCornerRadius(4).setStroke(1, 0xff000000, 2, 2)
   background.setCornerRadii([1, 1, 2, 2, 3, 3, 4, 4])
 
-  group.background = background
+  group.setBackground(background)
 
-  t.ok(group.background === background)
+  t.ok(group.getBackground() === background, 'same wrapper')
+
+  group.setBackground(null)
+
+  t.equal(group.getBackground(), null, 'cleared')
 })
 
 test('transforms a view', (t) => {
   const group = new FrameGroup()
 
-  group.translationX = 1
-  group.translationY = 2
-  group.translationZ = 3
-  group.scaleX = 2
-  group.scaleY = 0.5
-  group.rotation = 45
-  group.rotationX = 10
-  group.rotationY = 20
-  group.pivotX = 5
-  group.pivotY = 6
-  group.cameraDistance = 1000
+  group
+    .setTranslationX(1)
+    .setTranslationY(2)
+    .setTranslationZ(3)
+    .setScaleX(2)
+    .setScaleY(0.5)
+    .setRotation(45)
+    .setRotationX(10)
+    .setRotationY(20)
+    .setPivotX(5)
+    .setPivotY(6)
+    .setCameraDistance(1000)
 
   t.deepStrictEqual(
     {
-      translationX: group.translationX,
-      translationY: group.translationY,
-      translationZ: group.translationZ,
-      scaleX: group.scaleX,
-      scaleY: group.scaleY,
-      rotation: group.rotation,
-      rotationX: group.rotationX,
-      rotationY: group.rotationY,
-      pivotX: group.pivotX,
-      pivotY: group.pivotY
+      translationX: group.getTranslationX(),
+      translationY: group.getTranslationY(),
+      translationZ: group.getTranslationZ(),
+      scaleX: group.getScaleX(),
+      scaleY: group.getScaleY(),
+      rotation: group.getRotation(),
+      rotationX: group.getRotationX(),
+      rotationY: group.getRotationY(),
+      pivotX: group.getPivotX(),
+      pivotY: group.getPivotY()
     },
     {
       translationX: 1,
@@ -195,7 +202,7 @@ test('transforms a view', (t) => {
   )
 
   // Android keeps the distance divided by the density of the display.
-  t.equal(Math.round(group.cameraDistance), 1000, 'camera distance')
+  t.equal(Math.round(group.getCameraDistance()), 1000, 'camera distance')
 })
 
 test('pads a view', (t) => {
@@ -203,9 +210,9 @@ test('pads a view', (t) => {
 
   t.ok(group.setPadding(1, 2, 3, 4) === group, 'returns the view')
 
-  group.backgroundColor = 0x80ff0000
-
-  t.pass('takes a background colour')
+  t.equal(group.getBackground(), null, 'no background')
+  t.ok(group.setBackgroundColor(0x80ff0000) === group, 'returns the view')
+  t.ok(group.getBackground() !== null, 'a background')
 })
 
 test('touches a view with the pointer', async (t) => {

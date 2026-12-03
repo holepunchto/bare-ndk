@@ -1,22 +1,21 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const {
   Activity,
+  Configuration,
   DisplayMetrics,
   EditText,
   FrameGroup,
-  Resources,
   UiModeManager,
   WindowInsets
 } = require('..')
-const { mount, root } = require('./helpers')
+const { afterAnimationFrame, mount, root } = require('./helpers')
 
 // Insets arrive several times as the keyboard animates, so this waits for the
 // one that settles the question.
 function insets(group, settled) {
   return new Promise((resolve) => {
     const onchange = () => {
-      const keyboard = group.rootWindowInsets.getInsets(WindowInsets.TYPE.IME).bottom
+      const keyboard = group.getRootWindowInsets().getInsets(WindowInsets.Type.ime()).bottom
 
       if (!settled(keyboard)) return
 
@@ -29,7 +28,8 @@ function insets(group, settled) {
 }
 
 test('reads the display metrics', (t) => {
-  const { density, densityDpi, widthPixels, heightPixels } = Activity.resources.displayMetrics
+  const { density, densityDpi, widthPixels, heightPixels } =
+    Activity.getResources().getDisplayMetrics()
 
   t.ok(density > 0, 'a density')
   t.equal(density * DisplayMetrics.DENSITY_DEFAULT, densityDpi, 'counted against the default')
@@ -37,8 +37,8 @@ test('reads the display metrics', (t) => {
 })
 
 test('reads the configuration', (t) => {
-  const { configuration } = Activity.resources
-  const { MASK, NO, YES } = Resources.UI_MODE_NIGHT
+  const configuration = Activity.getResources().getConfiguration()
+  const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_NO: NO, UI_MODE_NIGHT_YES: YES } = Configuration
 
   t.ok(configuration.fontScale > 0, 'a font scale')
   t.ok(configuration.screenWidthDp > 0, 'a width')
@@ -46,29 +46,49 @@ test('reads the configuration', (t) => {
 })
 
 test('keeps the resources wrapper', (t) => {
-  t.ok(Activity.resources === Activity.resources)
+  t.ok(Activity.getResources() === Activity.getResources())
 })
 
 test('reads a colour from the theme', (t) => {
-  const { data } = Activity.theme.resolveAttribute('colorBackground')
+  const { data } = Activity.getTheme().resolveAttribute('colorBackground')
 
   t.equal(data >>> 24, 0xff)
+})
+
+test('sets the window background by name or by id', (t) => {
+  const window = Activity.getWindow()
+  const theme = Activity.getTheme()
+
+  t.ok(window.setBackgroundDrawableResource('screen_background_dark') === window, 'by name')
+
+  const { resourceId } = theme.resolveAttribute('windowBackground')
+
+  t.ok(window.setBackgroundDrawableResource(resourceId) === window, 'by id')
+})
+
+test('rejects a resource name with a NUL', (t) => {
+  t.throws(() => Activity.setTheme('Theme_DeviceDefault\0_DayNight'), TypeError)
+  t.throws(() => Activity.getTheme().resolveAttribute('colorAccent\0'), TypeError)
+  t.throws(
+    () => Activity.getWindow().setBackgroundDrawableResource('screen_background_dark\0'),
+    TypeError
+  )
 })
 
 test('reports the insets once attached', async (t) => {
   const group = new FrameGroup()
 
-  t.equal(group.rootWindowInsets, null, 'none before')
-  t.equal(group.windowInsetsController, null, 'no controller before')
+  t.equal(group.getRootWindowInsets(), null, 'none before')
+  t.equal(group.getWindowInsetsController(), null, 'no controller before')
 
   await mount(t, group)
 
-  const insets = group.rootWindowInsets
+  const insets = group.getRootWindowInsets()
 
   t.ok(insets instanceof WindowInsets, 'insets')
-  t.ok(group.windowInsetsController !== null, 'a controller')
+  t.ok(group.getWindowInsetsController() !== null, 'a controller')
 
-  const { left, top, right, bottom } = insets.getInsets(WindowInsets.TYPE.SYSTEM_BARS)
+  const { left, top, right, bottom } = insets.getInsets(WindowInsets.Type.systemBars())
 
   t.ok(
     [left, top, right, bottom].every((inset) => inset >= 0),
@@ -79,8 +99,8 @@ test('reports the insets once attached', async (t) => {
 test('shows and hides the keyboard', async (t) => {
   const field = new EditText()
   const group = await mount(t, field)
-  const controller = field.windowInsetsController
-  const { IME } = WindowInsets.TYPE
+  const controller = field.getWindowInsetsController()
+  const IME = WindowInsets.Type.ime()
 
   t.teardown(() => {
     controller.hide(IME)
@@ -110,10 +130,9 @@ test('shows and hides the keyboard', async (t) => {
 
 test('switches between light and dark mode', async (t) => {
   const group = root()
-  const { MASK, YES, NO } = Resources.UI_MODE_NIGHT
-  const { MODE_NIGHT } = UiModeManager
+  const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_YES: YES, UI_MODE_NIGHT_NO: NO } = Configuration
 
-  const night = () => Activity.resources.configuration.uiMode & MASK
+  const night = () => Activity.getResources().getConfiguration().uiMode & MASK
   const changed = () => new Promise((resolve) => group.once('configurationChanged', resolve))
 
   const original = night()
@@ -121,17 +140,20 @@ test('switches between light and dark mode', async (t) => {
 
   let change = changed()
 
-  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+  UiModeManager.setApplicationNightMode(
+    dark ? UiModeManager.MODE_NIGHT_YES : UiModeManager.MODE_NIGHT_NO
+  )
 
-  await change
+  const configuration = await change
 
   t.equal(night(), dark ? YES : NO, 'switched')
+  t.equal(configuration.uiMode & MASK, dark ? YES : NO, 'passes the new configuration')
 
   // Android keeps the mode of an app across launches, so the run leaves it
   // following the system again.
   change = changed()
 
-  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+  UiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
 
   await change
 
@@ -139,10 +161,9 @@ test('switches between light and dark mode', async (t) => {
 })
 
 test('applies a theme and rebases it after a night mode change', async (t) => {
-  const { MASK, YES } = Resources.UI_MODE_NIGHT
-  const { MODE_NIGHT } = UiModeManager
+  const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_YES: YES } = Configuration
 
-  const background = () => Activity.theme.resolveAttribute('colorBackground').data
+  const background = () => Activity.getTheme().resolveAttribute('colorBackground').data
   const changed = () => new Promise((resolve) => Activity.once('configurationChanged', resolve))
 
   t.teardown(() => Activity.setTheme('Theme_DeviceDefault_Light_DarkActionBar'))
@@ -157,30 +178,31 @@ test('applies a theme and rebases it after a night mode change', async (t) => {
   Activity.setTheme('Theme_DeviceDefault_DayNight')
 
   const before = background()
-  const dark = (Activity.resources.configuration.uiMode & MASK) !== YES
+  const dark = (Activity.getResources().getConfiguration().uiMode & MASK) !== YES
 
   let change = changed()
 
-  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+  UiModeManager.setApplicationNightMode(
+    dark ? UiModeManager.MODE_NIGHT_YES : UiModeManager.MODE_NIGHT_NO
+  )
 
   await change
 
-  Activity.theme.rebase()
+  Activity.getTheme().rebase()
 
   t.notEqual(background(), before, 'follows the night mode')
 
   change = changed()
 
-  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+  UiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
 
   await change
 })
 
 test('the activity reports a night mode change without a view', async (t) => {
-  const { MASK, YES, NO } = Resources.UI_MODE_NIGHT
-  const { MODE_NIGHT } = UiModeManager
+  const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_YES: YES, UI_MODE_NIGHT_NO: NO } = Configuration
 
-  const night = () => Activity.resources.configuration.uiMode & MASK
+  const night = () => Activity.getResources().getConfiguration().uiMode & MASK
   const changed = () => new Promise((resolve) => Activity.once('configurationChanged', resolve))
 
   const original = night()
@@ -188,15 +210,18 @@ test('the activity reports a night mode change without a view', async (t) => {
 
   let change = changed()
 
-  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+  UiModeManager.setApplicationNightMode(
+    dark ? UiModeManager.MODE_NIGHT_YES : UiModeManager.MODE_NIGHT_NO
+  )
 
-  await change
+  const configuration = await change
 
   t.equal(night(), dark ? YES : NO, 'switched')
+  t.equal(configuration.uiMode & MASK, dark ? YES : NO, 'passes the new configuration')
 
   change = changed()
 
-  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+  UiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
 
   await change
 
@@ -204,15 +229,16 @@ test('the activity reports a night mode change without a view', async (t) => {
 })
 
 test('a timer set from a Java callback fires on time', async (t) => {
-  const { MASK, YES } = Resources.UI_MODE_NIGHT
-  const { MODE_NIGHT } = UiModeManager
+  const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_YES: YES } = Configuration
 
-  const dark = (Activity.resources.configuration.uiMode & MASK) !== YES
+  const dark = (Activity.getResources().getConfiguration().uiMode & MASK) !== YES
 
   // The event arrives from the looper, outside of the loop of the runtime.
   const change = new Promise((resolve) => Activity.once('configurationChanged', resolve))
 
-  UiModeManager.setApplicationNightMode(dark ? MODE_NIGHT.YES : MODE_NIGHT.NO)
+  UiModeManager.setApplicationNightMode(
+    dark ? UiModeManager.MODE_NIGHT_YES : UiModeManager.MODE_NIGHT_NO
+  )
 
   await change
 
@@ -224,7 +250,7 @@ test('a timer set from a Java callback fires on time', async (t) => {
 
   const restored = new Promise((resolve) => Activity.once('configurationChanged', resolve))
 
-  UiModeManager.setApplicationNightMode(MODE_NIGHT.AUTO)
+  UiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
 
   await restored
 

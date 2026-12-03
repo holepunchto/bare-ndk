@@ -20,8 +20,20 @@ bare_ndk_switch__on_checked(java_env_t env, java_object_t<"to/holepunch/bare/ndk
 }
 
 static void
-bare_ndk_switch__on_focus(java_env_t env, java_object_t<"to/holepunch/bare/ndk/Switch"> receiver, bool focused) {
-  bare_ndk__emit(receiver, "focusChanged", 1, (const double[]) {focused ? 1.0 : 0.0});
+bare_ndk_switch__on_focus(java_env_t env, java_object_t<"to/holepunch/bare/ndk/Switch"> receiver, bool focused, int32_t direction, java_object_t<"android/graphics/Rect"> previous) {
+  bare_ndk__emit_with(receiver, "focusChanged", [&](js_env_t *env, js_value_t **argv) {
+    int err;
+
+    err = js_create_int32(env, focused ? 1 : 0, &argv[0]);
+    assert(err == 0);
+
+    err = js_create_int32(env, direction, &argv[1]);
+    assert(err == 0);
+
+    argv[2] = bare_ndk__rect(env, previous);
+
+    return 3;
+  });
 }
 
 static void

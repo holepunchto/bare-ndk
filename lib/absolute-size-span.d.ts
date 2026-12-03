@@ -5,7 +5,7 @@ interface NDKAbsoluteSizeSpan extends NDKObject {}
 
 declare class NDKAbsoluteSizeSpan {
   /** `size` is in pixels, or in density independent pixels when `dip` is `true`. */
-  constructor(opts?: { size?: number; dip?: boolean })
+  constructor(size: number, dip?: boolean)
 }
 
 export = NDKAbsoluteSizeSpan

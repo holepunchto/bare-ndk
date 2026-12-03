@@ -1,8 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const Pointer = require('bare-pointer')
 const { FrameGroup, HorizontalScrollView, ScrollView, View } = require('..')
-const { mount, place } = require('./helpers')
+const { afterAnimationFrame, mount, place, Pointer } = require('./helpers')
 
 function scrolling(Scroller, width, height) {
   const scroller = new Scroller()
@@ -24,14 +22,14 @@ test('scrolls vertically', async (t) => {
 
   const events = []
 
-  scroller.on('scrollChanged', (x, y) => events.push([x, y]))
+  scroller.on('scrollChanged', (...args) => events.push(args))
 
   scroller.scrollTo(0, 100)
 
   await afterAnimationFrame()
 
-  t.equal(scroller.scrollY, 100, 'scrolled')
-  t.deepStrictEqual(events, [[0, 100]], 'emitted')
+  t.equal(scroller.getScrollY(), 100, 'scrolled')
+  t.deepStrictEqual(events, [[0, 100, 0, 0]], 'emitted')
 })
 
 test('scrolls horizontally', async (t) => {
@@ -41,14 +39,14 @@ test('scrolls horizontally', async (t) => {
 
   const events = []
 
-  scroller.on('scrollChanged', (x, y) => events.push([x, y]))
+  scroller.on('scrollChanged', (...args) => events.push(args))
 
   scroller.scrollTo(100, 0)
 
   await afterAnimationFrame()
 
-  t.equal(scroller.scrollX, 100, 'scrolled')
-  t.deepStrictEqual(events, [[100, 0]], 'emitted')
+  t.equal(scroller.getScrollX(), 100, 'scrolled')
+  t.deepStrictEqual(events, [[100, 0, 0, 0]], 'emitted')
 })
 
 test('scrolls vertically with the pointer', async (t) => {
@@ -72,7 +70,7 @@ test('scrolls vertically with the pointer', async (t) => {
   await pointer.up()
 
   t.ok(scrolls > 0, 'scrolled')
-  t.ok(scroller.scrollY > 100, 'down the content')
+  t.ok(scroller.getScrollY() > 100, 'down the content')
 })
 
 test('scrolls horizontally with the pointer', async (t) => {
@@ -95,7 +93,7 @@ test('scrolls horizontally with the pointer', async (t) => {
   await pointer.up()
 
   t.ok(scrolls > 0, 'scrolled')
-  t.ok(scroller.scrollX > 100, 'along the content')
+  t.ok(scroller.getScrollX() > 100, 'along the content')
 })
 
 test('stops at the end of the content', async (t) => {
@@ -105,7 +103,7 @@ test('stops at the end of the content', async (t) => {
 
   scroller.scrollTo(0, 1000)
 
-  t.equal(scroller.scrollY, 200)
+  t.equal(scroller.getScrollY(), 200)
 })
 
 test('is a view group', (t) => {

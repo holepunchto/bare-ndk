@@ -2,12 +2,14 @@ import NDKObject = require('./object')
 
 /** An image in memory, as an `android.graphics.Bitmap`. */
 interface NDKBitmap extends NDKObject {
-  readonly width: number
+  getWidth(): number
 
-  readonly height: number
+  getHeight(): number
 
   /** The density the image was made for, in dots per inch. */
-  density: number
+  getDensity(): number
+
+  setDensity(density: number): this
 }
 
 declare class NDKBitmap {

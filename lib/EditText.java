@@ -32,7 +32,7 @@ public final class EditText extends android.widget.EditText {
   onSelection(int start, int end);
 
   private native void
-  onFocus(boolean focused);
+  onFocus(boolean focused, int direction, Rect previous);
 
   private native void
   onAction(int action);
@@ -70,6 +70,6 @@ public final class EditText extends android.widget.EditText {
   onFocusChanged(boolean focused, int direction, Rect previous) {
     super.onFocusChanged(focused, direction, previous);
 
-    if ((events & EVENT_FOCUS_CHANGED) != 0) onFocus(focused);
+    if ((events & EVENT_FOCUS_CHANGED) != 0) onFocus(focused, direction, previous);
   }
 }

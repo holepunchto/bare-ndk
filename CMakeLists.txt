@@ -49,9 +49,9 @@ add_dex(
     lib/EditText.java
     lib/FrameCallback.java
     lib/FrameGroup.java
+    lib/HorizontalScrollView.java
     lib/LetterSpacingSpan.java
-    lib/HorizontalScrollGroup.java
-    lib/ScrollGroup.java
+    lib/ScrollView.java
     lib/Switch.java
   INCLUDE_JARS
     ${android_jar}

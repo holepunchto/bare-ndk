@@ -5,19 +5,21 @@ import NDKView = require('./view')
 
 /** An on and off switch, as an `android.widget.Switch`. */
 interface NDKSwitch extends NDKView<NDKSwitch.Events> {
-  checked: boolean
+  isChecked(): boolean
 
-  get thumbDrawable(): NDKDrawable | null
-  set thumbDrawable(value: Wrapper | null)
+  setChecked(checked: boolean): this
 
-  get trackDrawable(): NDKDrawable | null
-  set trackDrawable(value: Wrapper | null)
+  getThumbDrawable(): NDKDrawable | null
+  setThumbDrawable(thumbDrawable: Wrapper | null): this
 
-  get thumbTintList(): NDKColorStateList | null
-  set thumbTintList(value: Wrapper | null)
+  getTrackDrawable(): NDKDrawable | null
+  setTrackDrawable(trackDrawable: Wrapper | null): this
 
-  get trackTintList(): NDKColorStateList | null
-  set trackTintList(value: Wrapper | null)
+  getThumbTintList(): NDKColorStateList | null
+  setThumbTintList(thumbTintList: Wrapper | null): this
+
+  getTrackTintList(): NDKColorStateList | null
+  setTrackTintList(trackTintList: Wrapper | null): this
 }
 
 declare class NDKSwitch {
@@ -29,8 +31,15 @@ declare namespace NDKSwitch {
     /** `checked` changed. `checked` is 1 or 0. */
     checkedChanged: [checked: number]
 
-    /** The switch got or lost the focus. `focused` is 1 or 0. */
-    focusChanged: [focused: number]
+    /**
+     * The switch got or lost the focus. `focused` is 1 or 0, `direction` is a `View.FOCUS_*`
+     * constant or 0, and `previous` is where the focus was before, or `null`.
+     */
+    focusChanged: [
+      focused: number,
+      direction: number,
+      previous: { left: number; top: number; right: number; bottom: number } | null
+    ]
   }
 }
 

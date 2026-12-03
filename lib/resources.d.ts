@@ -2,21 +2,13 @@ import NDKObject = require('./object')
 
 /** The resources of the app, as an `android.content.res.Resources`. */
 interface NDKResources extends NDKObject {
-  readonly displayMetrics: NDKResources.DisplayMetrics
+  getDisplayMetrics(): NDKResources.DisplayMetrics
 
-  readonly configuration: NDKResources.Configuration
+  getConfiguration(): NDKResources.Configuration
 }
 
 declare class NDKResources {
   protected constructor()
-
-  /** The night bits of `configuration.uiMode`. Mask with `MASK` before comparing. */
-  static readonly UI_MODE_NIGHT: {
-    readonly MASK: number
-    readonly UNDEFINED: number
-    readonly NO: number
-    readonly YES: number
-  }
 }
 
 declare namespace NDKResources {

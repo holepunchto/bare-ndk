@@ -1,8 +1,15 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const Pointer = require('bare-pointer')
-const { ColorStateList, EditText, FrameGroup, ProgressBar, Switch } = require('..')
-const { measure, mount, place } = require('./helpers')
+const {
+  ColorStateList,
+  EditText,
+  EditorInfo,
+  FrameGroup,
+  InputType,
+  ProgressBar,
+  Switch,
+  View
+} = require('..')
+const { afterAnimationFrame, measure, mount, place, Pointer } = require('./helpers')
 
 test('emits when the text of a field changes', (t) => {
   const field = new EditText()
@@ -11,8 +18,8 @@ test('emits when the text of a field changes', (t) => {
 
   field.on('textChanged', (...args) => events.push(args))
 
-  field.text = 'Hello'
-  field.text = 'Hi'
+  field.setText('Hello')
+  field.setText('Hi')
 
   t.deepStrictEqual(events, [
     ['Hello', 0, 0, 5],
@@ -28,9 +35,9 @@ test('stops reporting once nothing listens', (t) => {
   const onchanged = () => changes++
 
   field.on('textChanged', onchanged)
-  field.text = 'a'
+  field.setText('a')
   field.off('textChanged', onchanged)
-  field.text = 'b'
+  field.setText('b')
 
   t.equal(changes, 1)
 })
@@ -38,7 +45,7 @@ test('stops reporting once nothing listens', (t) => {
 test('selects text in a field', (t) => {
   const field = new EditText()
 
-  field.text = 'Hello'
+  field.setText('Hello')
 
   const events = []
 
@@ -46,11 +53,11 @@ test('selects text in a field', (t) => {
 
   t.ok(field.setSelection(1, 3) === field, 'returns the field')
 
-  t.deepStrictEqual([field.selectionStart, field.selectionEnd], [1, 3], 'selected')
+  t.deepStrictEqual([field.getSelectionStart(), field.getSelectionEnd()], [1, 3], 'selected')
 
   field.setSelection(2)
 
-  t.deepStrictEqual([field.selectionStart, field.selectionEnd], [2, 2], 'a caret')
+  t.deepStrictEqual([field.getSelectionStart(), field.getSelectionEnd()], [2, 2], 'a caret')
   t.deepStrictEqual(
     events,
     [
@@ -63,28 +70,31 @@ test('selects text in a field', (t) => {
 
 test('sets the hints of a field', (t) => {
   const field = new EditText()
-  const { INPUT_TYPE, IME_OPTIONS } = EditText
 
-  const type = INPUT_TYPE.CLASS_TEXT | INPUT_TYPE.TEXT_VARIATION_EMAIL_ADDRESS
+  const type = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
 
-  t.equal(field.hint, null, 'no hint')
+  t.equal(field.getHint(), null, 'no hint')
 
-  field.hint = 'Email'
-  field.inputType = type
-  field.imeOptions = IME_OPTIONS.ACTION_SEND
+  field.setHint('Email')
+  field.setInputType(type)
+  field.setImeOptions(EditorInfo.IME_ACTION_SEND)
 
-  t.equal(field.hint, 'Email', 'hint')
-  t.equal(field.inputType, type, 'input type')
-  t.equal(field.inputType & INPUT_TYPE.MASK_CLASS, INPUT_TYPE.CLASS_TEXT, 'class')
-  t.equal(field.imeOptions, IME_OPTIONS.ACTION_SEND, 'action')
+  t.equal(field.getHint(), 'Email', 'hint')
+  t.equal(field.getInputType(), type, 'input type')
+  t.equal(field.getInputType() & InputType.TYPE_MASK_CLASS, InputType.TYPE_CLASS_TEXT, 'class')
+  t.equal(field.getImeOptions(), EditorInfo.IME_ACTION_SEND, 'action')
+
+  field.setHint(null)
+
+  t.equal(field.getHint(), null, 'hint cleared')
 })
 
 test('sets the hint colour of a field', (t) => {
   const field = new EditText()
 
-  field.hintTextColor = 0xff336699
+  field.setHintTextColor(0xff336699)
 
-  t.equal(field.hintTextColor >>> 0, 0xff336699)
+  t.equal(field.getCurrentHintTextColor() >>> 0, 0xff336699)
 })
 
 test('reports focus moving between fields', async (t) => {
@@ -101,9 +111,9 @@ test('reports focus moving between fields', async (t) => {
 
   const events = []
 
-  a.on('focusChanged', (focused) => events.push(focused))
+  a.on('focusChanged', (...args) => events.push(args))
 
-  a.requestFocus()
+  t.ok(a.requestFocus(), 'takes the focus')
 
   await afterAnimationFrame()
 
@@ -111,7 +121,10 @@ test('reports focus moving between fields', async (t) => {
 
   await afterAnimationFrame()
 
-  t.deepStrictEqual(events, [1, 0])
+  t.deepStrictEqual(events, [
+    [1, View.FOCUS_DOWN, null],
+    [0, 0, null]
+  ])
 })
 
 test('gives up the focus', async (t) => {
@@ -159,14 +172,14 @@ test('emits when a switch is toggled', (t) => {
 
   toggle.on('checkedChanged', () => changes++)
 
-  t.equal(toggle.checked, false, 'off')
+  t.equal(toggle.isChecked(), false, 'off')
 
-  toggle.checked = true
+  toggle.setChecked(true)
 
-  t.equal(toggle.checked, true, 'on')
+  t.equal(toggle.isChecked(), true, 'on')
   t.equal(changes, 1, 'emitted for a change from code')
 
-  toggle.checked = true
+  toggle.setChecked(true)
 
   t.equal(changes, 1, 'not for the same value')
 })
@@ -188,7 +201,7 @@ test('toggles a switch with the pointer', async (t) => {
   await pointer.tap(toggle)
 
   t.equal(changes, 1, 'changed')
-  t.equal(toggle.checked, true, 'on')
+  t.equal(toggle.isChecked(), true, 'on')
 })
 
 test('measures a switch', (t) => {
@@ -201,33 +214,33 @@ test('takes the drawables of another switch', (t) => {
   const toggle = new Switch()
   const other = new Switch()
 
-  t.ok(toggle.thumbDrawable !== other.thumbDrawable, 'its own')
+  t.ok(toggle.getThumbDrawable() !== other.getThumbDrawable(), 'its own')
 
-  toggle.thumbDrawable = other.thumbDrawable
-  toggle.trackDrawable = other.trackDrawable
+  toggle.setThumbDrawable(other.getThumbDrawable())
+  toggle.setTrackDrawable(other.getTrackDrawable())
 
-  t.ok(toggle.thumbDrawable === other.thumbDrawable, 'the thumb')
-  t.ok(toggle.trackDrawable === other.trackDrawable, 'the track')
+  t.ok(toggle.getThumbDrawable() === other.getThumbDrawable(), 'the thumb')
+  t.ok(toggle.getTrackDrawable() === other.getTrackDrawable(), 'the track')
 })
 
 test('tints a switch and clears the tint', (t) => {
   const toggle = new Switch()
 
-  toggle.thumbTintList = ColorStateList.valueOf(0xffff0000)
+  toggle.setThumbTintList(ColorStateList.valueOf(0xffff0000))
 
-  t.equal(toggle.thumbTintList.defaultColor, 0xffff0000 | 0, 'tinted')
+  t.equal(toggle.getThumbTintList().getDefaultColor(), 0xffff0000 | 0, 'tinted')
 
-  toggle.thumbTintList = null
+  toggle.setThumbTintList(null)
 
-  t.equal(toggle.thumbTintList, null, 'cleared')
+  t.equal(toggle.getThumbTintList(), null, 'cleared')
 })
 
 test('disables a switch', (t) => {
   const toggle = new Switch()
 
-  toggle.enabled = false
+  toggle.setEnabled(false)
 
-  t.equal(toggle.enabled, false)
+  t.equal(toggle.isEnabled(), false)
 })
 
 test('does not toggle a disabled switch with the pointer', async (t) => {
@@ -238,7 +251,7 @@ test('does not toggle a disabled switch with the pointer', async (t) => {
   const toggle = new Switch()
   const { width, height } = measure(toggle)
 
-  toggle.enabled = false
+  toggle.setEnabled(false)
 
   await place(t, toggle, width, height)
 
@@ -249,29 +262,29 @@ test('does not toggle a disabled switch with the pointer', async (t) => {
   await pointer.tap(toggle)
 
   t.equal(changes, 0, 'not changed')
-  t.equal(toggle.checked, false, 'off')
+  t.equal(toggle.isChecked(), false, 'off')
 })
 
 test('spins a progress bar', (t) => {
   const bar = new ProgressBar()
 
-  bar.indeterminate = true
+  bar.setIndeterminate(true)
 
-  t.equal(bar.indeterminate, true, 'spinning')
+  t.equal(bar.isIndeterminate(), true, 'spinning')
 
-  bar.indeterminateTintList = ColorStateList.valueOf(0xffff0000)
+  bar.setIndeterminateTintList(ColorStateList.valueOf(0xffff0000))
 
-  t.equal(bar.indeterminateTintList.defaultColor, 0xffff0000 | 0, 'tinted')
+  t.equal(bar.getIndeterminateTintList().getDefaultColor(), 0xffff0000 | 0, 'tinted')
 
-  bar.indeterminateTintList = null
+  bar.setIndeterminateTintList(null)
 
-  t.equal(bar.indeterminateTintList, null, 'cleared')
+  t.equal(bar.getIndeterminateTintList(), null, 'cleared')
 })
 
 test('moves a drawable', (t) => {
-  const drawable = new ProgressBar().indeterminateDrawable
+  const drawable = new ProgressBar().getIndeterminateDrawable()
 
   drawable.setBounds(1, 2, 30, 40)
 
-  t.deepStrictEqual(drawable.bounds, { left: 1, top: 2, right: 30, bottom: 40 })
+  t.deepStrictEqual(drawable.getBounds(), { left: 1, top: 2, right: 30, bottom: 40 })
 })

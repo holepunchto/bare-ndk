@@ -10,10 +10,6 @@ interface NDKAlertDialog extends NDKObject<NDKAlertDialog.Events> {
 declare class NDKAlertDialog {
   protected constructor()
 
-  static readonly BUTTON_POSITIVE: number
-  static readonly BUTTON_NEGATIVE: number
-  static readonly BUTTON_NEUTRAL: number
-
   static readonly Builder: typeof NDKAlertDialogBuilder
 }
 
@@ -38,7 +34,7 @@ declare class NDKAlertDialogBuilder {
 
 declare namespace NDKAlertDialog {
   export interface Events {
-    /** A button was pressed. `which` is a `BUTTON_*` constant. */
+    /** A button was pressed. `which` is a `DialogInterface.BUTTON_*` constant. */
     click: [which: number]
 
     /** The dialog was cancelled, such as with the back gesture or `cancel()`. */

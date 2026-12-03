@@ -1,4 +1,5 @@
 import { Wrapper } from 'bare-jni-registry'
+import NDKResources = require('./resources')
 import NDKViewGroup = require('./view-group')
 
 /**
@@ -16,7 +17,7 @@ declare class NDKFrameGroup {
 
 declare namespace NDKFrameGroup {
   export interface Events {
-    sizeChanged: [width: number, height: number]
+    sizeChanged: [width: number, height: number, oldWidth: number, oldHeight: number]
 
     /** A finger touched down. `pointer` tells fingers apart. */
     down: [x: number, y: number, pointer: number]
@@ -28,7 +29,7 @@ declare namespace NDKFrameGroup {
     insetsChanged: []
 
     /** The configuration changed, for example because dark mode was turned on. */
-    configurationChanged: []
+    configurationChanged: [configuration: NDKResources.Configuration]
   }
 }
 

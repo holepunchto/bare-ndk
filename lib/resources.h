@@ -81,31 +81,7 @@ bare_ndk_resources_configuration(js_env_t *env, js_callback_info_t *info) {
 
   auto get_configuration = resources.get_class().get_method<java_object_t<"android/content/res/Configuration">()>("getConfiguration");
 
-  auto configuration = get_configuration(resources);
-
-  auto type = configuration.get_class();
-
-  js_value_t *result;
-  err = js_create_object(env, &result);
-  assert(err == 0);
-
-  for (auto name : {"uiMode", "orientation", "densityDpi", "screenWidthDp", "screenHeightDp", "smallestScreenWidthDp"}) {
-    js_value_t *value;
-    err = js_create_int32(env, configuration.get(type.get_field<int32_t>(name)), &value);
-    assert(err == 0);
-
-    err = js_set_named_property(env, result, name, value);
-    assert(err == 0);
-  }
-
-  js_value_t *scale;
-  err = js_create_double(env, configuration.get(type.get_field<float>("fontScale")), &scale);
-  assert(err == 0);
-
-  err = js_set_named_property(env, result, "fontScale", scale);
-  assert(err == 0);
-
-  return result;
+  return bare_ndk__configuration(env, get_configuration(resources));
 }
 
 static int32_t

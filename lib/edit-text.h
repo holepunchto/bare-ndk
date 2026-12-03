@@ -24,8 +24,20 @@ bare_ndk_edit_text__on_selection(java_env_t env, java_object_t<"to/holepunch/bar
 }
 
 static void
-bare_ndk_edit_text__on_focus(java_env_t env, java_object_t<"to/holepunch/bare/ndk/EditText"> receiver, bool focused) {
-  bare_ndk__emit(receiver, "focusChanged", 1, (const double[]) {focused ? 1.0 : 0.0});
+bare_ndk_edit_text__on_focus(java_env_t env, java_object_t<"to/holepunch/bare/ndk/EditText"> receiver, bool focused, int32_t direction, java_object_t<"android/graphics/Rect"> previous) {
+  bare_ndk__emit_with(receiver, "focusChanged", [&](js_env_t *env, js_value_t **argv) {
+    int err;
+
+    err = js_create_int32(env, focused ? 1 : 0, &argv[0]);
+    assert(err == 0);
+
+    err = js_create_int32(env, direction, &argv[1]);
+    assert(err == 0);
+
+    argv[2] = bare_ndk__rect(env, previous);
+
+    return 3;
+  });
 }
 
 static void
@@ -134,15 +146,17 @@ bare_ndk_edit_text_hint(js_env_t *env, js_callback_info_t *info) {
     return result;
   }
 
-  std::string hint;
-  err = js_get_value(env, js_string_t(argv[1]), hint);
-  assert(err == 0);
+  std::optional<std::string> hint;
+  err = bare_ndk__read_value(env, argv[1], hint);
+  if (err < 0) return nullptr;
 
   JNIEnv *jni = bare_jni_env();
 
-  field.get_class().get_method<void(java_object_t<"java/lang/CharSequence">)>("setHint")(
-    field, java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, hint))
-  );
+  java_object_t<"java/lang/CharSequence"> text;
+
+  if (hint) text = java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, *hint));
+
+  field.get_class().get_method<void(java_object_t<"java/lang/CharSequence">)>("setHint")(field, text);
 
   return nullptr;
 }
@@ -286,8 +300,10 @@ bare_ndk_edit_text_focus(js_env_t *env, js_callback_info_t *info) {
 
   auto view = field.get_class();
 
+  bool granted = false;
+
   if (focused) {
-    view.get_method<bool()>("requestFocus")(field);
+    granted = view.get_method<bool()>("requestFocus")(field);
   } else {
     view.get_method<void()>("clearFocus")(field);
   }
@@ -314,5 +330,9 @@ bare_ndk_edit_text_focus(js_env_t *env, js_callback_info_t *info) {
     );
   }
 
-  return nullptr;
+  js_value_t *result;
+  err = js_get_boolean(env, granted, &result);
+  assert(err == 0);
+
+  return result;
 }

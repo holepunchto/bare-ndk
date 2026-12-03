@@ -1,10 +1,9 @@
 package to.holepunch.bare.ndk;
 
 import android.content.Context;
-import android.widget.ScrollView;
 
 // Android only tells a subclass that the view scrolled.
-public final class ScrollGroup extends ScrollView {
+public final class HorizontalScrollView extends android.widget.HorizontalScrollView {
   public static final int EVENT_SCROLL_CHANGED = 1;
 
   // Checked here, so a view that nobody listens to never calls into native
@@ -12,7 +11,7 @@ public final class ScrollGroup extends ScrollView {
   private int events;
 
   public
-  ScrollGroup(Context context) {
+  HorizontalScrollView(Context context) {
     super(context);
   }
 
@@ -22,13 +21,13 @@ public final class ScrollGroup extends ScrollView {
   }
 
   private native void
-  onScroll(int x, int y);
+  onScroll(int x, int y, int oldX, int oldY);
 
   @Override
   protected void
   onScrollChanged(int x, int y, int oldX, int oldY) {
     super.onScrollChanged(x, y, oldX, oldY);
 
-    if ((events & EVENT_SCROLL_CHANGED) != 0) onScroll(x, y);
+    if ((events & EVENT_SCROLL_CHANGED) != 0) onScroll(x, y, oldX, oldY);
   }
 }

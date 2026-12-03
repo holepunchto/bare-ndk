@@ -37,7 +37,7 @@ public final class FrameGroup extends ViewGroup {
   }
 
   private native void
-  onResize(int width, int height);
+  onResize(int width, int height, int oldWidth, int oldHeight);
 
   private native void
   onTouch(int event, float x, float y, int pointer);
@@ -50,14 +50,14 @@ public final class FrameGroup extends ViewGroup {
   // The manifest keeps the activity alive when the configuration changes, so
   // this is where switching to dark mode arrives.
   private native void
-  onConfiguration();
+  onConfiguration(Configuration configuration);
 
   @Override
   public void
   onConfigurationChanged(Configuration configuration) {
     super.onConfigurationChanged(configuration);
 
-    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration();
+    if ((events & EVENT_CONFIGURATION_CHANGED) != 0) onConfiguration(configuration);
   }
 
   // The keyboard does not always resize the window, so what it covers arrives
@@ -119,7 +119,7 @@ public final class FrameGroup extends ViewGroup {
   onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
     super.onSizeChanged(width, height, oldWidth, oldHeight);
 
-    if ((events & EVENT_SIZE_CHANGED) != 0) onResize(width, height);
+    if ((events & EVENT_SIZE_CHANGED) != 0) onResize(width, height, oldWidth, oldHeight);
   }
 
   public static final class Frame extends ViewGroup.LayoutParams {

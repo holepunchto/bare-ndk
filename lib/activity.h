@@ -18,8 +18,12 @@ enum {
 };
 
 static void
-bare_ndk_activity__on_configuration(java_env_t env, java_object_t<"to/holepunch/bare/Activity"> receiver) {
-  bare_ndk__emit(receiver, "configurationChanged", 0, nullptr);
+bare_ndk_activity__on_configuration(java_env_t env, java_object_t<"to/holepunch/bare/Activity"> receiver, java_object_t<"android/content/res/Configuration"> configuration) {
+  bare_ndk__emit_with(receiver, "configurationChanged", [&](js_env_t *env, js_value_t **argv) {
+    argv[0] = bare_ndk__configuration(env, configuration);
+
+    return 1;
+  });
 }
 
 static void
