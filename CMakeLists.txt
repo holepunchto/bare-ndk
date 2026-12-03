@@ -9,7 +9,7 @@ project(bare_ndk C CXX)
 
 use_java()
 
-fetch_package("github:holepunchto/bare@1.38.0")
+fetch_package("github:holepunchto/bare@1.40.0")
 fetch_package("github:holepunchto/libpath#a68d099")
 fetch_package("github:holepunchto/libjstl#d38e6bb")
 fetch_package("github:holepunchto/libjnitl#23c1070")
