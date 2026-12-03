@@ -28,15 +28,15 @@ declare class NDKSwitch {
 
 declare namespace NDKSwitch {
   export interface Events {
-    /** `checked` changed. `checked` is 1 or 0. */
-    checkedChanged: [checked: number]
+    /** `checked` changed. */
+    checkedChanged: [checked: boolean]
 
     /**
-     * The switch got or lost the focus. `focused` is 1 or 0, `direction` is a `View.FOCUS_*`
+     * The switch got or lost the focus. `direction` is a `View.FOCUS_*`
      * constant or 0, and `previous` is where the focus was before, or `null`.
      */
     focusChanged: [
-      focused: number,
+      focused: boolean,
       direction: number,
       previous: { left: number; top: number; right: number; bottom: number } | null
     ]

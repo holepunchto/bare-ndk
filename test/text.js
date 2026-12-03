@@ -179,7 +179,7 @@ test('measures text', (t) => {
   t.ok(short.width > 0 && short.height > 0, 'has a size')
   t.equal(short.lines, 1, 'one line')
   t.ok(long.width > short.width, 'wider when longer')
-  t.ok(measure(view, long.width / 2).lines > 1, 'wraps')
+  t.ok(measure(view, Math.floor(long.width / 2)).lines > 1, 'wraps')
 
   view.setText('Hello').setTextSize(TypedValue.COMPLEX_UNIT_PX, 100)
 

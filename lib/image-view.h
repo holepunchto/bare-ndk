@@ -6,108 +6,29 @@
 #include <js.h>
 #include <jstl/std.h>
 
+#include <optional>
 #include <string>
 
-#include "activity.h"
 #include "bridging.h"
 
-static js_value_t *
-bare_ndk_image_view_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  JNIEnv *jni = bare_jni_env();
-
-  auto context = java_object_t<"android/content/Context">(jni, bare_native_activity->clazz);
-
-  auto init = java_class_t<"android/widget/ImageView">(jni, bare_ndk__class<"android/widget/ImageView">(jni));
-
-  return bare_ndk__tag(env, state, init(context));
+static std::string
+bare_ndk_image_view_get_scale_type(js_env_t *env, java_object_t<"android/widget/ImageView"> view) {
+  return bare_ndk__enum_name(view.get_class().get_method<java_object_t<"android/widget/ImageView$ScaleType">()>("getScaleType")(view));
 }
 
-static js_value_t *
-bare_ndk_image_view_set_image_bitmap(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  java_object_t<"android/widget/ImageView"> view;
-  err = bare_ndk__read_object(env, state, argv[0], "imageView", &view);
-  if (err < 0) return nullptr;
-
-  java_object_t<"android/graphics/Bitmap"> bitmap;
-  err = bare_ndk__read_optional_object(env, state, argv[1], "bitmap", &bitmap);
-  if (err < 0) return nullptr;
-
-  view.get_class().get_method<void(java_object_t<"android/graphics/Bitmap">)>("setImageBitmap")(view, bitmap);
-
-  return nullptr;
+static void
+bare_ndk_image_view_set_scale_type(js_env_t *env, java_object_t<"android/widget/ImageView"> view, std::string scale_type) {
+  view.get_class().get_method<void(java_object_t<"android/widget/ImageView$ScaleType">)>("setScaleType")(view, bare_ndk__enum<"android/widget/ImageView$ScaleType">(scale_type));
 }
 
-// `ScaleType` is a Java enum, so the name of the constant crosses and its field
-// is read here.
-static js_value_t *
-bare_ndk_image_view_scale_type(js_env_t *env, js_callback_info_t *info) {
-  int err;
+static void
+bare_ndk_image_view_exports(js_env_t *env, js_value_t *exports) {
+  using color_state_list_t = java_object_t<"android/content/res/ColorStateList">;
 
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  java_object_t<"android/widget/ImageView"> view;
-  err = bare_ndk__read_object(env, state, argv[0], "imageView", &view);
-  if (err < 0) return nullptr;
-
-  JNIEnv *jni = bare_jni_env();
-
-  if (argc == 1) {
-    auto get = view.get_class().get_method<java_object_t<"android/widget/ImageView$ScaleType">()>("getScaleType");
-
-    auto value = get(view);
-
-    js_string_t name;
-    err = js_create_string(env, value.get_class().get_method<std::string()>("name")(value), name);
-    assert(err == 0);
-
-    return static_cast<js_value_t *>(name);
-  }
-
-  std::string name;
-  err = js_get_value(env, js_string_t(argv[1]), name);
-  assert(err == 0);
-
-  java_object_t<"android/widget/ImageView$ScaleType"> constant;
-  err = bare_ndk__static_field<java_object_t<"android/widget/ImageView$ScaleType">, "android/widget/ImageView$ScaleType">(env, name, &constant);
-  if (err < 0) return nullptr;
-
-  view.get_class().get_method<void(java_object_t<"android/widget/ImageView$ScaleType">)>("setScaleType")(view, constant);
-
-  return nullptr;
-}
-
-// A tint is a `ColorStateList`, not a colour. `null` removes it.
-static js_value_t *
-bare_ndk_image_view_image_tint_list(js_env_t *env, js_callback_info_t *info) {
-  return bare_ndk__object_property<"android/widget/ImageView", "android/content/res/ColorStateList">(env, info, "getImageTintList", "setImageTintList");
+  BARE_NDK_EXPORT("imageViewInit", bare_ndk__new_with_context<"android/widget/ImageView">)
+  BARE_NDK_EXPORT("imageViewSetImageBitmap", bare_ndk__method<"android/widget/ImageView", "setImageBitmap", void(java_object_t<"android/graphics/Bitmap">)>)
+  BARE_NDK_EXPORT("imageViewGetScaleType", bare_ndk_image_view_get_scale_type)
+  BARE_NDK_EXPORT("imageViewSetScaleType", bare_ndk_image_view_set_scale_type)
+  BARE_NDK_EXPORT("imageViewGetImageTintList", bare_ndk__method<"android/widget/ImageView", "getImageTintList", color_state_list_t()>)
+  BARE_NDK_EXPORT("imageViewSetImageTintList", bare_ndk__method<"android/widget/ImageView", "setImageTintList", void(color_state_list_t)>)
 }

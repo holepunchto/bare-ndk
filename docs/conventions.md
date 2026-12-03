@@ -64,11 +64,11 @@ toggle.on('checkedChanged', (checked) => {})
 scroller.on('scrollChanged', (x, y, oldX, oldY) => {})
 ```
 
-A boolean argument is passed as 1 or 0, and an object with fields as a plain object.
+An object with fields, such as a `Rect` or a `Configuration`, is passed as a plain object.
 
 ```js
 field.on('focusChanged', (focused, direction, previous) => {
-  if (focused === 1 && previous !== null) previous.left
+  if (focused && previous !== null) previous.left
 })
 
 Activity.on('configurationChanged', (configuration) => {

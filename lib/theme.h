@@ -7,88 +7,24 @@
 #include <jstl/std.h>
 
 #include <string>
+#include <variant>
 
 #include "bridging.h"
 
-static js_value_t *
-bare_ndk_theme_rebase(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  java_object_t<"android/content/res/Resources$Theme"> theme;
-  err = bare_ndk__read_object(env, state, argv[0], "theme", &theme);
-  if (err < 0) return nullptr;
-
-  theme.get_class().get_method<void()>("rebase")(theme);
-
-  return nullptr;
-}
-
-static js_value_t *
-bare_ndk_theme_resolve_attribute(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 3;
-  js_value_t *argv[3];
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
-  assert(err == 0);
-
-  assert(argc == 3);
-
-  java_object_t<"android/content/res/Resources$Theme"> theme;
-  err = bare_ndk__read_object(env, state, argv[0], "theme", &theme);
-  if (err < 0) return nullptr;
-
-  int32_t attribute;
-  err = bare_ndk__read_resource<"android/R$attr">(env, argv[1], &attribute);
-  if (err < 0) return nullptr;
-
-  bool resolve_refs;
-  err = js_get_value(env, js_boolean_t(argv[2]), resolve_refs);
-  assert(err == 0);
-
-  JNIEnv *jni = bare_jni_env();
-
-  auto value = java_class_t<"android/util/TypedValue">(jni, bare_ndk__class<"android/util/TypedValue">(jni))();
+// A `TypedValue` with what the attribute resolved to, or `null` if it did not.
+static java_object_t<"android/util/TypedValue">
+bare_ndk_theme_resolve_attribute(js_env_t *env, java_object_t<"android/content/res/Resources$Theme"> theme, std::variant<std::string, int32_t> attribute, bool resolve_refs) {
+  auto value = bare_ndk__type<"android/util/TypedValue">()();
 
   auto resolve = theme.get_class().get_method<bool(int32_t, java_object_t<"android/util/TypedValue">, bool)>("resolveAttribute");
 
-  js_value_t *result;
+  if (resolve(theme, bare_ndk__resource<"android/R$attr">(attribute), value, resolve_refs)) return value;
 
-  if (!resolve(theme, attribute, value, resolve_refs)) {
-    err = js_get_null(env, &result);
-    assert(err == 0);
+  return java_object_t<"android/util/TypedValue">(bare_jni_env(), nullptr);
+}
 
-    return result;
-  }
-
-  err = js_create_object(env, &result);
-  assert(err == 0);
-
-  auto type = value.get_class();
-
-#define V(name) \
-  { \
-    js_value_t *field; \
-    err = js_create_int32(env, value.get(type.get_field<int32_t>(name)), &field); \
-    assert(err == 0); \
-    err = js_set_named_property(env, result, name, field); \
-    assert(err == 0); \
-  }
-  V("type")
-  V("data")
-  V("resourceId")
-#undef V
-
-  return result;
+static void
+bare_ndk_theme_exports(js_env_t *env, js_value_t *exports) {
+  BARE_NDK_EXPORT("themeRebase", bare_ndk__method<"android/content/res/Resources$Theme", "rebase", void()>)
+  BARE_NDK_EXPORT("themeResolveAttribute", bare_ndk_theme_resolve_attribute)
 }

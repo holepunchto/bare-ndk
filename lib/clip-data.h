@@ -6,142 +6,33 @@
 #include <js.h>
 #include <jstl/std.h>
 
+#include <optional>
 #include <string>
 
-#include "activity.h"
 #include "bridging.h"
 
-static js_value_t *
-bare_ndk_clip_data_new_plain_text(js_env_t *env, js_callback_info_t *info) {
-  int err;
+static java_object_t<"android/content/ClipData">
+bare_ndk_clip_data_new_plain_text(js_env_t *env, std::optional<std::string> label, std::string text) {
+  using char_sequence_t = java_object_t<"java/lang/CharSequence">;
 
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  java_object_t<"java/lang/String"> label;
-  err = bare_ndk__read_optional_string(env, argv[0], &label);
-  if (err < 0) return nullptr;
-
-  std::string text;
-  err = js_get_value(env, js_string_t(argv[1]), text);
-  assert(err == 0);
-
-  JNIEnv *jni = bare_jni_env();
-
-  auto type = java_class_t<"android/content/ClipData">(jni, bare_ndk__class<"android/content/ClipData">(jni));
-
-  auto clip = type.get_static_method<java_object_t<"android/content/ClipData">(java_object_t<"java/lang/CharSequence">, java_object_t<"java/lang/CharSequence">)>("newPlainText")(
-    java_object_t<"java/lang/CharSequence">(jni, label),
-    java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, text))
-  );
-
-  return bare_ndk__tag(env, state, clip);
-}
-
-static js_value_t *
-bare_ndk_clip_data_item_count(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  java_object_t<"android/content/ClipData"> clip;
-  err = bare_ndk__read_object(env, state, argv[0], "clip", &clip);
-  if (err < 0) return nullptr;
-
-  js_value_t *result;
-  err = js_create_int32(env, clip.get_class().get_method<int32_t()>("getItemCount")(clip), &result);
-  assert(err == 0);
-
-  return result;
-}
-
-static js_value_t *
-bare_ndk_clip_data_get_item_at(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  java_object_t<"android/content/ClipData"> clip;
-  err = bare_ndk__read_object(env, state, argv[0], "clip", &clip);
-  if (err < 0) return nullptr;
-
-  int32_t index;
-  err = js_get_value(env, js_number_t(argv[1]), index);
-  assert(err == 0);
-
-  auto item = clip.get_class().get_method<java_object_t<"android/content/ClipData$Item">(int32_t)>("getItemAt")(clip, index);
-
-  return bare_ndk__tag(env, state, item);
+  return bare_ndk__type<"android/content/ClipData">().get_static_method<java_object_t<"android/content/ClipData">(char_sequence_t, char_sequence_t)>("newPlainText")(bare_ndk__char_sequence(label), bare_ndk__char_sequence(text));
 }
 
 // An item can hold a URI or an intent instead of text. Coercing is how Android
 // turns either into text.
-static js_value_t *
-bare_ndk_clip_data_item_coerce_to_text(js_env_t *env, js_callback_info_t *info) {
-  int err;
+static std::optional<std::string>
+bare_ndk_clip_data_item_coerce_to_text(js_env_t *env, java_object_t<"android/content/ClipData$Item"> item) {
+  auto text = item.get_class().get_method<java_object_t<"java/lang/CharSequence">(java_object_t<"android/content/Context">)>("coerceToText")(item, bare_ndk__context());
 
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+  if (static_cast<jobject>(text) == nullptr) return std::nullopt;
 
-  size_t argc = 1;
-  js_value_t *argv[1];
+  return text.get_class().get_method<std::string()>("toString")(text);
+}
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  java_object_t<"android/content/ClipData$Item"> item;
-  err = bare_ndk__read_object(env, state, argv[0], "item", &item);
-  if (err < 0) return nullptr;
-
-  auto context = java_object_t<"android/content/Context">(bare_jni_env(), bare_native_activity->clazz);
-
-  auto text = item.get_class().get_method<java_object_t<"java/lang/CharSequence">(java_object_t<"android/content/Context">)>("coerceToText")(item, context);
-
-  if (text == nullptr) {
-    js_value_t *result;
-    err = js_get_null(env, &result);
-    assert(err == 0);
-
-    return result;
-  }
-
-  auto string = text.get_class().get_method<std::string()>("toString")(text);
-
-  js_string_t result;
-  err = js_create_string(env, string, result);
-  assert(err == 0);
-
-  return static_cast<js_value_t *>(result);
+static void
+bare_ndk_clip_data_exports(js_env_t *env, js_value_t *exports) {
+  BARE_NDK_EXPORT("clipDataNewPlainText", bare_ndk_clip_data_new_plain_text)
+  BARE_NDK_EXPORT("clipDataGetItemCount", bare_ndk__method<"android/content/ClipData", "getItemCount", int32_t()>)
+  BARE_NDK_EXPORT("clipDataGetItemAt", bare_ndk__method<"android/content/ClipData", "getItemAt", java_object_t<"android/content/ClipData$Item">(int32_t)>)
+  BARE_NDK_EXPORT("clipDataItemCoerceToText", bare_ndk_clip_data_item_coerce_to_text)
 }

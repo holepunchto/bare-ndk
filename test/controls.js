@@ -135,8 +135,8 @@ test('reports focus moving between fields', async (t) => {
   await afterAnimationFrame()
 
   t.deepStrictEqual(events, [
-    [1, View.FOCUS_DOWN, null],
-    [0, 0, null]
+    [true, View.FOCUS_DOWN, null],
+    [false, 0, null]
   ])
 })
 
@@ -157,7 +157,7 @@ test('gives up the focus', async (t) => {
 
   await afterAnimationFrame()
 
-  t.deepStrictEqual(events, [0], 'lost the focus')
+  t.deepStrictEqual(events, [false], 'lost the focus')
 })
 
 test('focuses a field with the pointer', async (t) => {
@@ -175,7 +175,7 @@ test('focuses a field with the pointer', async (t) => {
 
   await pointer.tap(field)
 
-  t.deepStrictEqual(events, [1])
+  t.deepStrictEqual(events, [true])
 })
 
 test('a switch shows text', (t) => {
