@@ -56,6 +56,16 @@ test('finds the root of its hierarchy', async (t) => {
   )
 })
 
+test('a view that Android made reports no events', async (t) => {
+  const group = new FrameGroup()
+
+  await mount(t, group)
+
+  const root = group.getRootView()
+
+  t.throws(() => root.on('focusChanged', () => {}), /not made by bare-ndk/)
+})
+
 test('emits when the size of a group changes', async (t) => {
   const group = new FrameGroup()
 

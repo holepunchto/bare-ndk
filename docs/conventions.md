@@ -187,3 +187,5 @@ Some parts have no Android API to map to:
 
 - `FrameGroup` places each child at an exact frame and reports touches. Android has no view group that does this.
 - `LetterSpacingSpan` sets the letter spacing of a range of text. Android has no span that does this.
+
+Android tells only a subclass about some changes, such as focus, so the views this module makes are subclasses that report them. A view that Android made, such as the one `getRootView()` returns once the view is attached, reports no events, and listening for one throws.

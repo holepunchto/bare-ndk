@@ -31,6 +31,6 @@ bare_ndk__emit(jobject object, const char *event, A... args) {
     assert(err == 0);
 
     err = js_call_function(env, dispatch, js_receiver_t(wrapper), event, args...);
-    assert(err == 0 || err == js_pending_exception);
+    assert(err == 0 || err == js_pending_exception || err == js_uncaught_exception);
   }
 }

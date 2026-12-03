@@ -41,7 +41,7 @@
   },
   "homepage": "https://github.com/holepunchto/bare-ndk#readme",
   "dependencies": {
-    "bare-events": "^2.8.2",
+    "bare-events": "^2.10.3",
     "bare-jni-registry": "^0.1.0",
     "require-asset": "^1.1.0"
   },
