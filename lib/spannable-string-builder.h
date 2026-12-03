@@ -74,35 +74,6 @@ bare_ndk_spannable_string_builder_append(js_env_t *env, js_callback_info_t *info
 }
 
 static js_value_t *
-bare_ndk_spannable_string_builder_length(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_ndk_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 1;
-  js_value_t *argv[1];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1);
-
-  java_object_t<"android/text/SpannableStringBuilder"> builder;
-  err = bare_ndk__read_object(env, state, argv[0], "builder", &builder);
-  if (err < 0) return nullptr;
-
-  int32_t length = builder.get_class().get_method<int32_t()>("length")(builder);
-
-  js_value_t *result;
-  err = js_create_int32(env, length, &result);
-  assert(err == 0);
-
-  return result;
-}
-
-static js_value_t *
 bare_ndk_spannable_string_builder_set_span(js_env_t *env, js_callback_info_t *info) {
   int err;
 

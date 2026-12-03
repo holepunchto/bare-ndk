@@ -5,6 +5,9 @@ interface NDKAlertDialog extends NDKObject<NDKAlertDialog.Events> {
   show(): this
 
   cancel(): this
+
+  /** Close the dialog without cancelling it, so it does not emit `cancel`. */
+  dismiss(): this
 }
 
 declare class NDKAlertDialog {
@@ -15,9 +18,9 @@ declare class NDKAlertDialog {
 
 /** Makes an `NDKAlertDialog`, as an `android.app.AlertDialog.Builder`. */
 interface NDKAlertDialogBuilder extends NDKObject {
-  setTitle(title: string): this
+  setTitle(title: string | null): this
 
-  setMessage(message: string): this
+  setMessage(message: string | null): this
 
   setPositiveButton(text: string): this
 

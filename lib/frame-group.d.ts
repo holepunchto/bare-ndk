@@ -1,5 +1,5 @@
 import { Wrapper } from 'bare-jni-registry'
-import NDKResources = require('./resources')
+import NDKConfiguration = require('./configuration')
 import NDKViewGroup = require('./view-group')
 
 /**
@@ -29,7 +29,7 @@ declare namespace NDKFrameGroup {
     insetsChanged: []
 
     /** The configuration changed, for example because dark mode was turned on. */
-    configurationChanged: [configuration: NDKResources.Configuration]
+    configurationChanged: [configuration: NDKConfiguration]
   }
 }
 

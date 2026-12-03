@@ -8,7 +8,7 @@ function tap(view, x, y) {
   const handled = []
 
   for (const action of [MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP]) {
-    const event = MotionEvent.obtain(time, time, action, x, y)
+    const event = MotionEvent.obtain(time, time, action, x, y, 0)
 
     handled.push(view.dispatchTouchEvent(event))
 
@@ -29,7 +29,7 @@ test('the uptime clock moves forward', async (t) => {
 test('obtains an event', (t) => {
   const time = SystemClock.uptimeMillis()
 
-  const event = MotionEvent.obtain(time - 10, time, MotionEvent.ACTION_MOVE, 12.5, 34)
+  const event = MotionEvent.obtain(time - 10, time, MotionEvent.ACTION_MOVE, 12.5, 34, 0)
 
   t.deepStrictEqual(
     {

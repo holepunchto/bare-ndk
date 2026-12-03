@@ -27,9 +27,9 @@ bare_ndk_clip_data_new_plain_text(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 2);
 
-  std::string label;
-  err = js_get_value(env, js_string_t(argv[0]), label);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> label;
+  err = bare_ndk__read_optional_string(env, argv[0], &label);
+  if (err < 0) return nullptr;
 
   std::string text;
   err = js_get_value(env, js_string_t(argv[1]), text);
@@ -40,7 +40,7 @@ bare_ndk_clip_data_new_plain_text(js_env_t *env, js_callback_info_t *info) {
   auto type = java_class_t<"android/content/ClipData">(jni, bare_ndk__class<"android/content/ClipData">(jni));
 
   auto clip = type.get_static_method<java_object_t<"android/content/ClipData">(java_object_t<"java/lang/CharSequence">, java_object_t<"java/lang/CharSequence">)>("newPlainText")(
-    java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, label)),
+    java_object_t<"java/lang/CharSequence">(jni, label),
     java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, text))
   );
 

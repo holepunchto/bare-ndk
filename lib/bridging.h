@@ -114,6 +114,68 @@ bare_ndk__read_value(js_env_t *env, js_value_t *value, T &result) {
   return js_type_info_t<T>::template unmarshall<js_type_options_t{}>(env, value, result);
 }
 
+// Looks up a static field by a name that the caller gave. Java reports a name it
+// does not have with an error that would end the process, so it is thrown as a
+// `TypeError` instead.
+template <typename T, java_class_name_t N>
+static int
+bare_ndk__static_field(js_env_t *env, const std::string &name, T *result) {
+  JNIEnv *jni = bare_jni_env();
+
+  auto type = java_class_t<N>(jni, bare_ndk__class<N>(jni));
+
+  try {
+    *result = type.template get_static_field<T>(name).get();
+  } catch (const java_exception_t &) {
+    int err = js_throw_type_errorf(env, nullptr, "%s has no field named '%s'", static_cast<const char *>(N), name.c_str());
+    assert(err == 0);
+
+    return -1;
+  }
+
+  return 0;
+}
+
+// Reads a resource, given either by its field name in `R` or by an id that
+// Android returned.
+template <java_class_name_t N>
+static int
+bare_ndk__read_resource(js_env_t *env, js_value_t *value, int32_t *result) {
+  int err;
+
+  bool is_name;
+  err = js_is_string(env, value, &is_name);
+  assert(err == 0);
+
+  if (!is_name) {
+    err = js_get_value(env, js_number_t(value), *result);
+    assert(err == 0);
+
+    return 0;
+  }
+
+  std::string name;
+  err = js_get_value(env, js_string_t(value), name);
+  assert(err == 0);
+
+  return bare_ndk__static_field<int32_t, N>(env, name, result);
+}
+
+static int
+bare_ndk__read_optional_string(js_env_t *env, js_value_t *value, java_object_t<"java/lang/String"> *result) {
+  int err;
+
+  std::optional<std::string> string;
+  err = bare_ndk__read_value(env, value, string);
+  if (err < 0) return err;
+
+  JNIEnv *jni = bare_jni_env();
+
+  *result = string ? java_object_t<"java/lang/String">(jni, java_string_t(jni, *string)) : java_object_t<"java/lang/String">();
+
+  return 0;
+}
+
 template <java_class_name_t N>
 static int
 bare_ndk__read_optional_object(js_env_t *env, bare_ndk_state_t *state, js_value_t *value, const char *name, java_object_t<N> *result) {

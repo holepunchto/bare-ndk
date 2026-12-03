@@ -1,10 +1,10 @@
 import { Wrapper } from 'bare-jni-registry'
 import NDKColorStateList = require('./color-state-list')
 import NDKDrawable = require('./drawable')
-import NDKView = require('./view')
+import NDKTextView = require('./text-view')
 
 /** An on and off switch, as an `android.widget.Switch`. */
-interface NDKSwitch extends NDKView<NDKSwitch.Events> {
+interface NDKSwitch extends NDKTextView<NDKSwitch.Events> {
   isChecked(): boolean
 
   setChecked(checked: boolean): this

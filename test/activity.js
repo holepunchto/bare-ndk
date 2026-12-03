@@ -50,7 +50,7 @@ test('keeps the resources wrapper', (t) => {
 })
 
 test('reads a colour from the theme', (t) => {
-  const { data } = Activity.getTheme().resolveAttribute('colorBackground')
+  const { data } = Activity.getTheme().resolveAttribute('colorBackground', true)
 
   t.equal(data >>> 24, 0xff)
 })
@@ -61,18 +61,32 @@ test('sets the window background by name or by id', (t) => {
 
   t.ok(window.setBackgroundDrawableResource('screen_background_dark') === window, 'by name')
 
-  const { resourceId } = theme.resolveAttribute('windowBackground')
+  const { resourceId } = theme.resolveAttribute('windowBackground', true)
 
   t.ok(window.setBackgroundDrawableResource(resourceId) === window, 'by id')
 })
 
 test('rejects a resource name with a NUL', (t) => {
   t.throws(() => Activity.setTheme('Theme_DeviceDefault\0_DayNight'), TypeError)
-  t.throws(() => Activity.getTheme().resolveAttribute('colorAccent\0'), TypeError)
+  t.throws(() => Activity.getTheme().resolveAttribute('colorAccent\0', true), TypeError)
   t.throws(
     () => Activity.getWindow().setBackgroundDrawableResource('screen_background_dark\0'),
     TypeError
   )
+})
+
+test('rejects a resource name that Android does not have', (t) => {
+  t.throws(() => Activity.setTheme('Theme_Nonexistent'), TypeError)
+  t.throws(() => Activity.getTheme().resolveAttribute('nonexistent', true), TypeError)
+  t.throws(() => Activity.getWindow().setBackgroundDrawableResource('nonexistent'), TypeError)
+})
+
+test('applies a theme by id', (t) => {
+  const { resourceId } = Activity.getTheme().resolveAttribute('alertDialogTheme', true)
+
+  t.teardown(() => Activity.setTheme('Theme_DeviceDefault_Light_DarkActionBar'))
+
+  t.ok(Activity.setTheme(resourceId) === Activity, 'returns the activity')
 })
 
 test('reports the insets once attached', async (t) => {
@@ -163,7 +177,7 @@ test('switches between light and dark mode', async (t) => {
 test('applies a theme and rebases it after a night mode change', async (t) => {
   const { UI_MODE_NIGHT_MASK: MASK, UI_MODE_NIGHT_YES: YES } = Configuration
 
-  const background = () => Activity.getTheme().resolveAttribute('colorBackground').data
+  const background = () => Activity.getTheme().resolveAttribute('colorBackground', true).data
   const changed = () => new Promise((resolve) => Activity.once('configurationChanged', resolve))
 
   t.teardown(() => Activity.setTheme('Theme_DeviceDefault_Light_DarkActionBar'))

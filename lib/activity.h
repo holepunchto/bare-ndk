@@ -120,15 +120,11 @@ bare_ndk_activity_set_theme(js_env_t *env, js_callback_info_t *info) {
   err = bare_ndk__read_object(env, state, argv[0], "activity", &activity);
   if (err < 0) return nullptr;
 
-  std::string name;
-  err = js_get_value(env, js_string_t(argv[1]), name);
-  assert(err == 0);
+  int32_t style;
+  err = bare_ndk__read_resource<"android/R$style">(env, argv[1], &style);
+  if (err < 0) return nullptr;
 
-  JNIEnv *jni = bare_jni_env();
-
-  auto styles = java_class_t<"android/R$style">(jni, bare_ndk__class<"android/R$style">(jni));
-
-  activity.get_class().get_method<void(int32_t)>("setTheme")(activity, styles.get_static_field<int32_t>(name).get());
+  activity.get_class().get_method<void(int32_t)>("setTheme")(activity, style);
 
   return nullptr;
 }

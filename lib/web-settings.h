@@ -121,13 +121,13 @@ bare_ndk_web_settings_user_agent_string(js_env_t *env, js_callback_info_t *info)
 
     result = static_cast<js_value_t *>(string);
   } else {
-    std::string agent;
-    err = js_get_value(env, js_string_t(argv[1]), agent);
-    assert(err == 0);
+    java_object_t<"java/lang/String"> value;
+    err = bare_ndk__read_optional_string(env, argv[1], &value);
+    if (err < 0) return nullptr;
 
-    auto set = settings.get_class().get_method<void(std::string)>("setUserAgentString");
+    auto set = settings.get_class().get_method<void(java_object_t<"java/lang/String">)>("setUserAgentString");
 
-    set(settings, agent);
+    set(settings, value);
   }
 
   return result;

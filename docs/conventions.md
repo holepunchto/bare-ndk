@@ -15,6 +15,22 @@ view.getAlpha() // 0.5
 toggle.isChecked()
 ```
 
+A method belongs to the class that declares it, and its subclasses have it too, as in Android. `requestFocus()` is declared by `View`, so every view has it, and `setHint()` is declared by `TextView`, so an `EditText` has it as well.
+
+```js
+new Switch().requestFocus()
+new EditText().setHint('Name')
+```
+
+An argument can be left out only where Android has an overload without it. Android has `setTextSize(size)` next to `setTextSize(unit, size)`, so both work, but every `MotionEvent.obtain()` takes a `metaState`, so it must be given.
+
+```js
+label.setTextSize(24)
+label.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24)
+
+MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, x, y, 0)
+```
+
 A method that returns nothing in Android returns the object it was called on, so calls can be chained. `MotionEvent.recycle()` is the exception, as the event cannot be used after it.
 
 ```js
@@ -83,12 +99,24 @@ An argument that Android fills in is returned instead, or `null` when Android re
 
 ```js
 // resolveAttribute(attribute, outValue, resolveRefs)
-const value = Activity.getTheme().resolveAttribute('colorAccent')
+const value = Activity.getTheme().resolveAttribute('colorAccent', true)
 
 if (value !== null) value.data
 
 // getLocationInWindow(outLocation)
 const [x, y] = view.getLocationInWindow()
+```
+
+A `String` becomes a JavaScript string. Any other `CharSequence` keeps its class, which offers `toString()` for the text without its styling: a text view given spans returns a `SpannedString`, and an `EditText` returns the `SpannableStringBuilder` it edits.
+
+```js
+label.setText('Hello')
+label.getText() // 'Hello'
+
+const text = field.getText()
+
+text.append(', world')
+text.toString()
 ```
 
 ## Constants
@@ -131,7 +159,7 @@ const window = Activity.getWindow()
 
 window.setBackgroundDrawableResource('screen_background_dark')
 
-const { resourceId } = Activity.getTheme().resolveAttribute('windowBackground')
+const { resourceId } = Activity.getTheme().resolveAttribute('windowBackground', true)
 
 window.setBackgroundDrawableResource(resourceId)
 ```

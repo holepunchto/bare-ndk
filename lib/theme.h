@@ -49,21 +49,15 @@ bare_ndk_theme_resolve_attribute(js_env_t *env, js_callback_info_t *info) {
   err = bare_ndk__read_object(env, state, argv[0], "theme", &theme);
   if (err < 0) return nullptr;
 
-  std::string name;
-  err = js_get_value(env, js_string_t(argv[1]), name);
-  assert(err == 0);
+  int32_t attribute;
+  err = bare_ndk__read_resource<"android/R$attr">(env, argv[1], &attribute);
+  if (err < 0) return nullptr;
 
   bool resolve_refs;
   err = js_get_value(env, js_boolean_t(argv[2]), resolve_refs);
   assert(err == 0);
 
   JNIEnv *jni = bare_jni_env();
-
-  // The attribute's number is read from the platform's `R`, because a wrong
-  // number written here would quietly resolve to a different attribute.
-  auto attributes = java_class_t<"android/R$attr">(jni, bare_ndk__class<"android/R$attr">(jni));
-
-  auto attribute = attributes.get_static_field<int32_t>(name).get();
 
   auto value = java_class_t<"android/util/TypedValue">(jni, bare_ndk__class<"android/util/TypedValue">(jni))();
 

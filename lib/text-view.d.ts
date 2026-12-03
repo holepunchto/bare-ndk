@@ -1,11 +1,16 @@
 import { Wrapper } from 'bare-jni-registry'
+import NDKSpannableStringBuilder = require('./spannable-string-builder')
+import NDKSpannedString = require('./spanned-string')
 import NDKView = require('./view')
 import NDKTypeface = require('./typeface')
 
 /** A view that shows text, as an `android.widget.TextView`. */
 interface NDKTextView<M extends Record<keyof M, unknown[]> = {}> extends NDKView<M> {
-  /** The text, without its styling. */
-  getText(): string
+  /**
+   * The text: a string for plain text, or an `NDKSpannedString` for styled text. Styled text of
+   * another kind is returned as a string, without its styling.
+   */
+  getText(): string | NDKSpannedString | NDKSpannableStringBuilder
 
   /**
    * Show `text`, a string or an `NDKSpannableStringBuilder`, or nothing when `null`. A view
@@ -66,6 +71,34 @@ interface NDKTextView<M extends Record<keyof M, unknown[]> = {}> extends NDKView
   getEllipsize(): string | null
 
   setEllipsize(ellipsize: string | null): this
+
+  /** Text shown while the field is empty. */
+  getHint(): string | null
+  setHint(hint: string | null): this
+
+  getCurrentHintTextColor(): number
+
+  setHintTextColor(hintTextColor: number): this
+
+  /**
+   * The kind of text, as one `InputType.TYPE_CLASS_*` combined with flags and a variation.
+   * Compare `getInputType() & InputType.TYPE_MASK_CLASS` against a class, because the classes share
+   * bits.
+   */
+  getInputType(): number
+
+  setInputType(inputType: number): this
+
+  /** What the return key of the soft keyboard does, as an `EditorInfo.IME_ACTION_*` constant. */
+  getImeOptions(): number
+
+  setImeOptions(imeOptions: number): this
+
+  /** Where the selection starts. With nothing selected, it is the caret. */
+  getSelectionStart(): number
+
+  /** Where the selection ends. With nothing selected, it is the caret. */
+  getSelectionEnd(): number
 }
 
 declare class NDKTextView<M extends Record<keyof M, unknown[]> = {}> {

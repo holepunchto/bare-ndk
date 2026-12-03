@@ -7,9 +7,9 @@ import Choreographer = require('./lib/choreographer')
 import ClipboardManager = require('./lib/clipboard-manager')
 import ClipData = require('./lib/clip-data')
 import ColorStateList = require('./lib/color-state-list')
-import * as Configuration from './lib/configuration'
+import Configuration = require('./lib/configuration')
 import * as DialogInterface from './lib/dialog-interface'
-import * as DisplayMetrics from './lib/display-metrics'
+import DisplayMetrics = require('./lib/display-metrics')
 import Drawable = require('./lib/drawable')
 import EditText = require('./lib/edit-text')
 import * as EditorInfo from './lib/editor-info'
@@ -32,11 +32,12 @@ import Resources = require('./lib/resources')
 import ScrollView = require('./lib/scroll-view')
 import * as Spanned from './lib/spanned'
 import SpannableStringBuilder = require('./lib/spannable-string-builder')
+import SpannedString = require('./lib/spanned-string')
 import * as SystemClock from './lib/system-clock'
 import * as TextUtils from './lib/text-utils'
 import TextView = require('./lib/text-view')
 import Theme = require('./lib/theme')
-import * as TypedValue from './lib/typed-value'
+import TypedValue = require('./lib/typed-value')
 import Typeface = require('./lib/typeface')
 import TypefaceSpan = require('./lib/typeface-span')
 import UiModeManager = require('./lib/ui-mode-manager')
@@ -83,6 +84,7 @@ export {
   ScrollView,
   Spanned,
   SpannableStringBuilder,
+  SpannedString,
   SystemClock,
   TextUtils,
   TextView,

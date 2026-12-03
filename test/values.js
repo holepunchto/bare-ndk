@@ -70,6 +70,10 @@ test('puts text on the clipboard', (t) => {
   t.equal(primary.getItemCount(), 1, 'one item')
   t.equal(primary.getItemAt(0).coerceToText(), 'Grüße 👋', 'the text')
 
+  const unlabelled = ClipData.newPlainText(null, 'Hello')
+
+  t.equal(unlabelled.getItemAt(0).coerceToText(), 'Hello', 'without a label')
+
   t.ok(ClipboardManager.clearPrimaryClip() === ClipboardManager, 'returns the manager')
 
   t.notOk(ClipboardManager.hasPrimaryClip(), 'cleared')
@@ -115,7 +119,9 @@ test('sets the settings of a web view', (t) => {
   const settings = view.getSettings()
 
   t.ok(view.getSettings() === settings, 'same settings wrapper')
-  t.ok(settings.getUserAgentString().length > 0, 'a user agent')
+  const agent = settings.getUserAgentString()
+
+  t.ok(agent.length > 0, 'a user agent')
 
   settings.setJavaScriptEnabled(true)
   settings.setDomStorageEnabled(true)
@@ -124,6 +130,10 @@ test('sets the settings of a web view', (t) => {
   t.equal(settings.getJavaScriptEnabled(), true, 'JavaScript')
   t.equal(settings.getDomStorageEnabled(), true, 'DOM storage')
   t.equal(settings.getUserAgentString(), 'Test', 'user agent')
+
+  settings.setUserAgentString(null)
+
+  t.equal(settings.getUserAgentString(), agent, 'back to the default user agent')
 })
 
 test('loads a page into a web view', async (t) => {
@@ -131,8 +141,8 @@ test('loads a page into a web view', async (t) => {
 
   t.ok(WebView.setWebContentsDebuggingEnabled(true) === WebView, 'returns the class')
 
-  view.loadData('<p>Hello</p>')
-  view.loadDataWithBaseURL('https://example.com/', '<p>Hello</p>')
+  view.loadData('<p>Hello</p>', 'text/html', 'utf-8')
+  view.loadDataWithBaseURL('https://example.com/', '<p>Hello</p>', null, null, null)
   view.loadUrl('about:blank')
 
   await mount(t, view)
@@ -159,6 +169,33 @@ test('shows and cancels a dialog', async (t) => {
   await cancelled
 
   t.pass('cancelled')
+})
+
+test('dismisses a dialog without cancelling it', async (t) => {
+  const dialog = new AlertDialog.Builder()
+    .setTitle(null)
+    .setMessage(null)
+    .setPositiveButton('OK')
+    .create()
+
+  let cancels = 0
+
+  dialog.on('cancel', () => cancels++)
+
+  dialog.show()
+
+  await afterAnimationFrame()
+
+  t.ok(dialog.dismiss() === dialog, 'returns the dialog')
+
+  await afterAnimationFrame()
+
+  t.equal(cancels, 0, 'not cancelled')
+})
+
+test('rejects a constant name that Android does not have', (t) => {
+  t.throws(() => new ImageView().setScaleType('NONEXISTENT'), TypeError)
+  t.throws(() => new TextView().setEllipsize('NONEXISTENT'), TypeError)
 })
 
 test('rejects a constant name with a NUL', (t) => {

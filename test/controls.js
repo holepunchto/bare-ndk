@@ -6,6 +6,7 @@ const {
   FrameGroup,
   InputType,
   ProgressBar,
+  SpannableStringBuilder,
   Switch,
   View
 } = require('..')
@@ -25,6 +26,18 @@ test('emits when the text of a field changes', (t) => {
     ['Hello', 0, 0, 5],
     ['Hi', 0, 5, 2]
   ])
+})
+
+test('edits the text of a field through its editable', (t) => {
+  const field = new EditText().setText('Hello')
+  const text = field.getText()
+
+  t.ok(text instanceof SpannableStringBuilder, 'an editable')
+  t.ok(field.getText() === text, 'the same one')
+
+  text.append(', world')
+
+  t.equal(field.getText().toString(), 'Hello, world', 'edited')
 })
 
 test('stops reporting once nothing listens', (t) => {
@@ -163,6 +176,13 @@ test('focuses a field with the pointer', async (t) => {
   await pointer.tap(field)
 
   t.deepStrictEqual(events, [1])
+})
+
+test('a switch shows text', (t) => {
+  const toggle = new Switch()
+
+  t.ok(toggle.setText('Wi-Fi') === toggle, 'returns the switch')
+  t.equal(toggle.getText(), 'Wi-Fi')
 })
 
 test('emits when a switch is toggled', (t) => {

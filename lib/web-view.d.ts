@@ -7,19 +7,22 @@ interface NDKWebView extends NDKView {
 
   loadUrl(url: string): this
 
-  /** Load `data` as the page. `mimeType` defaults to `text/html` and `encoding` to `utf-8`. */
-  loadData(data: string, mimeType?: string, encoding?: string): this
+  /**
+   * Load `data` as the page. A `null` `mimeType` means `text/html`. An `encoding` of `base64`
+   * means `data` is in Base64, and any other means it is percent-encoded.
+   */
+  loadData(data: string, mimeType: string | null, encoding: string | null): this
 
   /**
-   * Load `data` as the page, with relative links resolving against `baseURL`. `historyURL`, which
-   * defaults to `baseURL`, is what going back returns to.
+   * Load `data` as the page, with relative links resolving against `baseURL`, or `about:blank`
+   * when `null`. `historyURL` is what going back returns to.
    */
   loadDataWithBaseURL(
-    baseURL: string,
+    baseURL: string | null,
     data: string,
-    mimeType?: string,
-    encoding?: string,
-    historyURL?: string
+    mimeType: string | null,
+    encoding: string | null,
+    historyURL: string | null
   ): this
 }
 

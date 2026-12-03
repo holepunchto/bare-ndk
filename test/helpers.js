@@ -98,7 +98,8 @@ exports.Pointer = class Pointer {
       SystemClock.uptimeMillis(),
       action,
       this._x,
-      this._y
+      this._y,
+      0
     )
 
     try {

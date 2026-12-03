@@ -34,6 +34,14 @@ interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<M
   /** What covers the window, such as the system bars. `null` until the view is attached. */
   getRootWindowInsets(): NDKWindowInsets | null
 
+  /**
+   * Take the focus. `true` if the view took it. Taking the focus does not show the soft keyboard,
+   * which `getWindowInsetsController().show(WindowInsets.Type.ime())` does.
+   */
+  requestFocus(): boolean
+
+  clearFocus(): this
+
   isEnabled(): boolean
 
   setEnabled(enabled: boolean): this

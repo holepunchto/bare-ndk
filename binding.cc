@@ -21,6 +21,7 @@
 #include "lib/scroll-view.h"
 #include "lib/span.h"
 #include "lib/spannable-string-builder.h"
+#include "lib/char-sequence.h"
 #include "lib/system-clock.h"
 #include "lib/text-view.h"
 #include "lib/theme.h"
@@ -97,6 +98,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("alertDialogBuilderCreate", bare_ndk_alert_dialog_builder_create)
   V("alertDialogShow", bare_ndk_alert_dialog_show)
   V("alertDialogCancel", bare_ndk_alert_dialog_cancel)
+  V("alertDialogDismiss", bare_ndk_alert_dialog_dismiss)
+  V("alertDialogEventMask", bare_ndk_alert_dialog_event_mask)
 
   V("clipDataNewPlainText", bare_ndk_clip_data_new_plain_text)
   V("clipDataItemCount", bare_ndk_clip_data_item_count)
@@ -144,6 +147,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("viewMeasure", bare_ndk_view_measure)
   V("viewMeasuredWidth", bare_ndk_view_measured_width)
   V("viewMeasuredHeight", bare_ndk_view_measured_height)
+  V("viewRequestFocus", bare_ndk_view_request_focus)
+  V("viewClearFocus", bare_ndk_view_clear_focus)
   V("viewRefreshDrawableState", bare_ndk_view_refresh_drawable_state)
   V("viewJumpDrawablesToCurrentState", bare_ndk_view_jump_drawables_to_current_state)
   V("viewMakeMeasureSpec", bare_ndk_view_make_measure_spec)
@@ -168,8 +173,10 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("spannableStringBuilderInit", bare_ndk_spannable_string_builder_init)
   V("spannableStringBuilderAppend", bare_ndk_spannable_string_builder_append)
-  V("spannableStringBuilderLength", bare_ndk_spannable_string_builder_length)
   V("spannableStringBuilderSetSpan", bare_ndk_spannable_string_builder_set_span)
+
+  V("charSequenceLength", bare_ndk_char_sequence_length)
+  V("charSequenceToString", bare_ndk_char_sequence_to_string)
 
   V("letterSpacingSpanInit", bare_ndk_letter_spacing_span_init)
   V("underlineSpanInit", bare_ndk_underline_span_init)
@@ -233,14 +240,7 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("editTextInit", bare_ndk_edit_text_init)
   V("editTextEventMask", bare_ndk_edit_text_event_mask)
-  V("editTextHint", bare_ndk_edit_text_hint)
-  V("editTextHintTextColor", bare_ndk_edit_text_hint_text_color)
-  V("editTextInputType", bare_ndk_edit_text_input_type)
-  V("editTextImeOptions", bare_ndk_edit_text_ime_options)
-  V("editTextSelectionStart", bare_ndk_edit_text_selection_start)
-  V("editTextSelectionEnd", bare_ndk_edit_text_selection_end)
   V("editTextSetSelection", bare_ndk_edit_text_set_selection)
-  V("editTextFocus", bare_ndk_edit_text_focus)
 
   V("textViewInit", bare_ndk_text_view_init)
   V("textViewText", bare_ndk_text_view_text)
@@ -256,6 +256,12 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
   V("textViewTypeface", bare_ndk_text_view_typeface)
   V("textViewGravity", bare_ndk_text_view_gravity)
   V("textViewJustificationMode", bare_ndk_text_view_justification_mode)
+  V("textViewHint", bare_ndk_text_view_hint)
+  V("textViewHintTextColor", bare_ndk_text_view_hint_text_color)
+  V("textViewInputType", bare_ndk_text_view_input_type)
+  V("textViewImeOptions", bare_ndk_text_view_ime_options)
+  V("textViewSelectionStart", bare_ndk_text_view_selection_start)
+  V("textViewSelectionEnd", bare_ndk_text_view_selection_end)
 
   V("typefaceCreate", bare_ndk_typeface_create)
   V("typefaceCreateFromTypeface", bare_ndk_typeface_create_from_typeface)
@@ -292,6 +298,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *exports) {
 
   V("FRAME_CALLBACK_EVENT_FRAME", bare_ndk_frame_callback_event_frame)
 
+  V("ALERT_DIALOG_EVENT_CLICK", bare_ndk_alert_dialog_event_click)
+  V("ALERT_DIALOG_EVENT_CANCEL", bare_ndk_alert_dialog_event_cancel)
   V("SWITCH_EVENT_CHECKED_CHANGED", bare_ndk_switch_event_checked_changed)
   V("SWITCH_EVENT_FOCUS_CHANGED", bare_ndk_switch_event_focus_changed)
 

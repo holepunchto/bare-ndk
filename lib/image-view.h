@@ -97,9 +97,9 @@ bare_ndk_image_view_scale_type(js_env_t *env, js_callback_info_t *info) {
   err = js_get_value(env, js_string_t(argv[1]), name);
   assert(err == 0);
 
-  auto scale_types = java_class_t<"android/widget/ImageView$ScaleType">(jni, bare_ndk__class<"android/widget/ImageView$ScaleType">(jni));
-
-  auto constant = scale_types.get_static_field<java_object_t<"android/widget/ImageView$ScaleType">>(name).get();
+  java_object_t<"android/widget/ImageView$ScaleType"> constant;
+  err = bare_ndk__static_field<java_object_t<"android/widget/ImageView$ScaleType">, "android/widget/ImageView$ScaleType">(env, name, &constant);
+  if (err < 0) return nullptr;
 
   view.get_class().get_method<void(java_object_t<"android/widget/ImageView$ScaleType">)>("setScaleType")(view, constant);
 

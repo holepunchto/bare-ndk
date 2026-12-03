@@ -811,3 +811,49 @@ bare_ndk__view_constant(const char *name) {
 
   return type.get_static_field<int32_t>(name).get();
 }
+
+static js_value_t *
+bare_ndk_view_request_focus(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  java_object_t<"android/view/View"> view;
+  err = bare_ndk__read_object(env, state, argv[0], "view", &view);
+  if (err < 0) return nullptr;
+
+  js_value_t *result;
+  err = js_get_boolean(env, view.get_class().get_method<bool()>("requestFocus")(view), &result);
+  assert(err == 0);
+
+  return result;
+}
+
+static js_value_t *
+bare_ndk_view_clear_focus(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 1;
+  js_value_t *argv[1];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 1);
+
+  java_object_t<"android/view/View"> view;
+  err = bare_ndk__read_object(env, state, argv[0], "view", &view);
+  if (err < 0) return nullptr;
+
+  view.get_class().get_method<void()>("clearFocus")(view);
+
+  return nullptr;
+}

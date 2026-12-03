@@ -32,7 +32,7 @@ declare class NDKMotionEvent {
     action: number,
     x: number,
     y: number,
-    metaState?: number
+    metaState: number
   ): NDKMotionEvent | null
 
   static readonly ACTION_DOWN: number

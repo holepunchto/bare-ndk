@@ -6,10 +6,16 @@
 #include <js.h>
 #include <jstl/std.h>
 
+#include <optional>
 #include <string>
 
 #include "activity.h"
 #include "bridging.h"
+
+enum {
+  bare_ndk_alert_dialog_event_click = 1 << 0,
+  bare_ndk_alert_dialog_event_cancel = 1 << 1,
+};
 
 static void
 bare_ndk_alert_dialog__on_click(java_env_t env, java_object_t<"to/holepunch/bare/ndk/AlertDialogBuilder"> receiver, java_object_t<"android/content/DialogInterface"> dialog, int32_t which) {
@@ -75,13 +81,15 @@ bare_ndk_alert_dialog_builder__set(js_env_t *env, js_callback_info_t *info, cons
   err = bare_ndk__read_object(env, state, argv[0], "builder", &builder);
   if (err < 0) return nullptr;
 
-  std::string text;
-  err = js_get_value(env, js_string_t(argv[1]), text);
-  assert(err == 0);
+  std::optional<std::string> text;
+  err = bare_ndk__read_value(env, argv[1], text);
+  if (err < 0) return nullptr;
 
   JNIEnv *jni = bare_jni_env();
 
-  auto value = java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, text));
+  java_object_t<"java/lang/CharSequence"> value;
+
+  if (text) value = java_object_t<"java/lang/CharSequence">(jni, java_string_t(jni, *text));
 
   if (button) {
     builder.get_class().get_method<java_object_t<"android/app/AlertDialog$Builder">(java_object_t<"java/lang/CharSequence">, java_object_t<"android/content/DialogInterface$OnClickListener">)>(method)(
@@ -152,4 +160,35 @@ bare_ndk_alert_dialog_builder_create(js_env_t *env, js_callback_info_t *info) {
 
 V(show, "show")
 V(cancel, "cancel")
+V(dismiss, "dismiss")
 #undef V
+
+static js_value_t *
+bare_ndk_alert_dialog_event_mask(js_env_t *env, js_callback_info_t *info) {
+  int err;
+
+  size_t argc = 2;
+  js_value_t *argv[2];
+
+  bare_ndk_state_t *state;
+  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
+  assert(err == 0);
+
+  assert(argc == 2);
+
+  java_object_t<"android/content/DialogInterface"> dialog;
+  err = bare_ndk__read_object(env, state, argv[0], "dialog", &dialog);
+  if (err < 0) return nullptr;
+
+  int32_t mask;
+  err = js_get_value(env, js_number_t(argv[1]), mask);
+  assert(err == 0);
+
+  JNIEnv *jni = bare_jni_env();
+
+  auto builders = java_class_t<"to/holepunch/bare/ndk/AlertDialogBuilder">(jni, bare_ndk__class<"to/holepunch/bare/ndk/AlertDialogBuilder">(jni));
+
+  builders.get_static_method<void(java_object_t<"android/content/DialogInterface">, int32_t)>("setEvents")(dialog, mask);
+
+  return nullptr;
+}

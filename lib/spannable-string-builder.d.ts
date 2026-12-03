@@ -5,6 +5,9 @@ import NDKObject = require('./object')
 interface NDKSpannableStringBuilder extends NDKObject {
   length(): number
 
+  /** The text, without its styling. */
+  toString(): string
+
   /** Add a string or another builder at the end. */
   append(text: string | Wrapper): this
 

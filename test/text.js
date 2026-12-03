@@ -9,6 +9,7 @@ const {
   LetterSpacingSpan,
   SpannableStringBuilder,
   Spanned,
+  SpannedString,
   TextUtils,
   StrikethroughSpan,
   TextView,
@@ -104,12 +105,16 @@ test('keeps the typeface wrapper', (t) => {
   t.ok(view.getTypeface() !== typeface, 'back to the default')
 })
 
-test('derives a typeface by weight', (t) => {
-  const base = Typeface.create(null)
-  const heavy = Typeface.create(base, 900, true)
+test('derives a typeface from another', (t) => {
+  const view = measuring().setText('Hello')
+  const base = Typeface.create('sans-serif', Typeface.NORMAL)
 
-  t.ok(heavy instanceof Typeface, 'a typeface')
-  t.ok(heavy !== base, 'a new one')
+  const width = (typeface) => measure(view.setTypeface(typeface)).width
+
+  const normal = width(base)
+
+  t.ok(width(Typeface.create(base, Typeface.BOLD)) > normal, 'in a style')
+  t.ok(width(Typeface.create(base, 900, false)) > normal, 'by weight')
 })
 
 test('builds styled text out of spans', (t) => {
@@ -128,11 +133,14 @@ test('builds styled text out of spans', (t) => {
     .setSpan(new LetterSpacingSpan(2), 0, 5, flags)
     .setSpan(new StrikethroughSpan(), 7, 12, flags)
     .setSpan(new UnderlineSpan(), 7, 12, flags)
-    .setSpan(new TypefaceSpan(Typeface.create('serif')), 7, 12, flags)
+    .setSpan(new TypefaceSpan(Typeface.create('serif', Typeface.NORMAL)), 7, 12, flags)
 
   view.setText(builder)
 
-  t.equal(view.getText(), 'Hello, world', 'spans are not part of the text')
+  const text = view.getText()
+
+  t.ok(text instanceof SpannedString, 'styled')
+  t.equal(text.toString(), 'Hello, world', 'spans are not part of the text')
 })
 
 // A view needs a parent once it has a layout, as Android reads the layout
@@ -177,11 +185,11 @@ test('measures text', (t) => {
 
   t.ok(measure(view).height > short.height, 'taller when larger')
 
-  view.setText('iiii').setTypeface(Typeface.create('monospace'))
+  view.setText('iiii').setTypeface(Typeface.create('monospace', Typeface.NORMAL))
 
   const monospace = measure(view).width
 
-  view.setTypeface(Typeface.create('serif'))
+  view.setTypeface(Typeface.create('serif', Typeface.NORMAL))
 
   t.ok(monospace > measure(view).width, 'in a family')
 })

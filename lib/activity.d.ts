@@ -1,5 +1,6 @@
 import { Wrapper } from 'bare-jni-registry'
 import NDKObject = require('./object')
+import NDKConfiguration = require('./configuration')
 import NDKResources = require('./resources')
 import NDKTheme = require('./theme')
 import NDKWindow = require('./window')
@@ -11,10 +12,11 @@ interface NDKActivity extends NDKObject<NDKActivity.Events> {
   getTheme(): NDKTheme
 
   /**
-   * Use the theme named `style` in `android.R.style`, such as `'Theme_DeviceDefault_DayNight'`.
-   * Views made afterwards take their look from it. The same theme again does nothing.
+   * Use the theme named `style` in `android.R.style`, such as `'Theme_DeviceDefault_DayNight'`,
+   * or with a resource id that Android returned. Views made afterwards take their look from it.
+   * The same theme again does nothing.
    */
-  setTheme(style: string): this
+  setTheme(style: string | number): this
 
   getWindow(): NDKWindow
 
@@ -32,7 +34,7 @@ declare namespace NDKActivity {
      * The configuration changed, for example because dark mode was turned on. Unlike the event of
      * a view, it is also emitted while no view is attached.
      */
-    configurationChanged: [configuration: NDKResources.Configuration]
+    configurationChanged: [configuration: NDKConfiguration]
   }
 }
 

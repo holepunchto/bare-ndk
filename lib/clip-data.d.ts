@@ -11,7 +11,7 @@ declare class NDKClipData {
   protected constructor()
 
   /** Create clip data that holds `text`, described by `label`. */
-  static newPlainText(label: string, text: string): NDKClipData | null
+  static newPlainText(label: string | null, text: string): NDKClipData | null
 }
 
 declare namespace NDKClipData {

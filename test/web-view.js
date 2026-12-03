@@ -6,7 +6,8 @@ test('rejects a URL with a NUL', (t) => {
 
   t.throws(() => view.loadUrl('https://attacker.example\0.trusted.example'), TypeError)
   t.throws(
-    () => view.loadDataWithBaseURL('https://attacker.example\0.trusted.example', ''),
+    () =>
+      view.loadDataWithBaseURL('https://attacker.example\0.trusted.example', '', null, null, null),
     TypeError
   )
 })

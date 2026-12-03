@@ -135,15 +135,15 @@ bare_ndk_web_view_load_data(js_env_t *env, js_callback_info_t *info) {
   err = js_get_value(env, js_string_t(argv[1]), data);
   assert(err == 0);
 
-  std::string mime_type;
-  err = js_get_value(env, js_string_t(argv[2]), mime_type);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> mime_type;
+  err = bare_ndk__read_optional_string(env, argv[2], &mime_type);
+  if (err < 0) return nullptr;
 
-  std::string encoding;
-  err = js_get_value(env, js_string_t(argv[3]), encoding);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> encoding;
+  err = bare_ndk__read_optional_string(env, argv[3], &encoding);
+  if (err < 0) return nullptr;
 
-  auto load_data = web_view.get_class().get_method<void(std::string, std::string, std::string)>("loadData");
+  auto load_data = web_view.get_class().get_method<void(std::string, java_object_t<"java/lang/String">, java_object_t<"java/lang/String">)>("loadData");
 
   load_data(web_view, data, mime_type, encoding);
 
@@ -170,27 +170,29 @@ bare_ndk_web_view_load_data_with_base_url(js_env_t *env, js_callback_info_t *inf
   err = bare_ndk__read_object(env, state, argv[0], "webView", &web_view);
   if (err < 0) return nullptr;
 
-  std::string base_url;
-  err = js_get_value(env, js_string_t(argv[1]), base_url);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> base_url;
+  err = bare_ndk__read_optional_string(env, argv[1], &base_url);
+  if (err < 0) return nullptr;
 
   std::string data;
   err = js_get_value(env, js_string_t(argv[2]), data);
   assert(err == 0);
 
-  std::string mime_type;
-  err = js_get_value(env, js_string_t(argv[3]), mime_type);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> mime_type;
+  err = bare_ndk__read_optional_string(env, argv[3], &mime_type);
+  if (err < 0) return nullptr;
 
-  std::string encoding;
-  err = js_get_value(env, js_string_t(argv[4]), encoding);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> encoding;
+  err = bare_ndk__read_optional_string(env, argv[4], &encoding);
+  if (err < 0) return nullptr;
 
-  std::string history_url;
-  err = js_get_value(env, js_string_t(argv[5]), history_url);
-  assert(err == 0);
+  java_object_t<"java/lang/String"> history_url;
+  err = bare_ndk__read_optional_string(env, argv[5], &history_url);
+  if (err < 0) return nullptr;
 
-  auto load_data = web_view.get_class().get_method<void(std::string, std::string, std::string, std::string, std::string)>("loadDataWithBaseURL");
+  using string_t = java_object_t<"java/lang/String">;
+
+  auto load_data = web_view.get_class().get_method<void(string_t, std::string, string_t, string_t, string_t)>("loadDataWithBaseURL");
 
   load_data(web_view, base_url, data, mime_type, encoding, history_url);
 

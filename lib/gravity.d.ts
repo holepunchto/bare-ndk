@@ -7,3 +7,7 @@ export const RIGHT: 5
 export const CENTER_HORIZONTAL: 1
 export const START: 8388611
 export const END: 8388613
+export const CENTER: 17
+export const FILL_VERTICAL: 112
+export const FILL_HORIZONTAL: 7
+export const FILL: 119

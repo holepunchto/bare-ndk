@@ -17,7 +17,7 @@ const label = new TextView()
 
 label.setText('Hello')
 label.setTextSize(24)
-label.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL)
+label.setGravity(Gravity.CENTER)
 
 root.addView(label)
 

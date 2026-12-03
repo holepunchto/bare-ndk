@@ -12,7 +12,8 @@ interface NDKWebSettings extends NDKObject {
 
   getUserAgentString(): string
 
-  setUserAgentString(userAgentString: string): this
+  /** Set the user agent, or go back to the default with `null`. */
+  setUserAgentString(userAgentString: string | null): this
 }
 
 declare class NDKWebSettings {
