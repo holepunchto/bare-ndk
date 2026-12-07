@@ -298,8 +298,19 @@ bare__extract_assets(AAssetManager *manager, const std::string &directory) {
   assert(err == 0);
 }
 
+static std::string
+bare__exepath() {
+  char path[4096];
+  size_t len = sizeof(path);
+
+  int err = uv_exepath(path, &len);
+  assert(err == 0);
+
+  return std::string(path, len);
+}
+
 extern "C" JNIEXPORT void
-Java_to_holepunch_bare_Activity_setup(JNIEnv *env, jobject self, jobject state, jobject assets, jstring cache) {
+Java_to_holepunch_bare_Activity_setup(JNIEnv *env, jobject self, jobject state, jobject assets, jstring cache, jobjectArray args) {
   int err;
 
   // What follows runs once per process, so a new activity only has to be taken
@@ -343,7 +354,23 @@ Java_to_holepunch_bare_Activity_setup(JNIEnv *env, jobject self, jobject state, 
   err = uv_async_init(bare__loop, &bare__shutdown, bare__on_shutdown);
   assert(err == 0);
 
-  err = bare_setup(bare__loop, bare__platform, nullptr, 0, nullptr, nullptr, &bare);
+  std::vector<std::string> arguments = {bare__exepath()};
+
+  if (args != nullptr) {
+    for (jsize i = 0, n = env->GetArrayLength(args); i < n; i++) {
+      auto arg = static_cast<jstring>(env->GetObjectArrayElement(args, i));
+
+      arguments.push_back(java_string_t(env, arg));
+
+      env->DeleteLocalRef(arg);
+    }
+  }
+
+  std::vector<const char *> argv;
+
+  for (const auto &argument : arguments) argv.push_back(argument.c_str());
+
+  err = bare_setup(bare__loop, bare__platform, nullptr, argv.size(), argv.data(), nullptr, &bare);
   assert(err == 0);
 
   JavaVM *vm;
