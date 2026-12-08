@@ -7,6 +7,8 @@ import Choreographer = require('./lib/choreographer')
 import ClipboardManager = require('./lib/clipboard-manager')
 import ClipData = require('./lib/clip-data')
 import ColorStateList = require('./lib/color-state-list')
+import Context = require('./lib/context')
+import File = require('./lib/file')
 import Configuration = require('./lib/configuration')
 import * as DialogInterface from './lib/dialog-interface'
 import DisplayMetrics = require('./lib/display-metrics')
@@ -60,6 +62,8 @@ export {
   ClipData,
   ColorStateList,
   Configuration,
+  Context,
+  File,
   DialogInterface,
   DisplayMetrics,
   Drawable,

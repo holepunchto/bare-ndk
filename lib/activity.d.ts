@@ -1,12 +1,12 @@
 import { Wrapper } from 'bare-jni-registry'
-import NDKObject = require('./object')
+import NDKContext = require('./context')
 import NDKConfiguration = require('./configuration')
 import NDKResources = require('./resources')
 import NDKTheme = require('./theme')
 import NDKWindow = require('./window')
 
 /** The activity the runtime started, as an `android.app.Activity`. */
-interface NDKActivity extends NDKObject<NDKActivity.Events> {
+interface NDKActivity extends NDKContext<NDKActivity.Events> {
   getResources(): NDKResources
 
   getTheme(): NDKTheme

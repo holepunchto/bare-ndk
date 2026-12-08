@@ -1,3 +1,4 @@
+const fs = require('bare-fs')
 const { test } = require('bare-tap')
 const {
   Activity,
@@ -26,6 +27,17 @@ function insets(group, settled) {
     group.on('applyWindowInsets', onchange)
   })
 }
+
+test('reads and writes in the files directory', (t) => {
+  const path = Activity.getFilesDir().getAbsolutePath()
+  const file = path + '/bare-ndk-files-' + Date.now()
+
+  t.teardown(() => fs.rmSync(file, { force: true }))
+
+  fs.writeFileSync(file, 'hello')
+
+  t.equal(fs.readFileSync(file, 'utf8'), 'hello')
+})
 
 test('reads the display metrics', (t) => {
   const { density, densityDpi, widthPixels, heightPixels } =
