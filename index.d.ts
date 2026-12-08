@@ -7,9 +7,8 @@ import Choreographer = require('./lib/choreographer')
 import ClipboardManager = require('./lib/clipboard-manager')
 import ClipData = require('./lib/clip-data')
 import ColorStateList = require('./lib/color-state-list')
-import Context = require('./lib/context')
-import File = require('./lib/file')
 import Configuration = require('./lib/configuration')
+import Context = require('./lib/context')
 import * as DialogInterface from './lib/dialog-interface'
 import DisplayMetrics = require('./lib/display-metrics')
 import Drawable = require('./lib/drawable')
@@ -17,6 +16,7 @@ import EditText = require('./lib/edit-text')
 import * as EditorInfo from './lib/editor-info'
 import ProgressBar = require('./lib/progress-bar')
 import Switch = require('./lib/switch')
+import File = require('./lib/file')
 import ForegroundColorSpan = require('./lib/foreground-color-span')
 import LetterSpacingSpan = require('./lib/letter-spacing-span')
 import StrikethroughSpan = require('./lib/strikethrough-span')
@@ -63,7 +63,6 @@ export {
   ColorStateList,
   Configuration,
   Context,
-  File,
   DialogInterface,
   DisplayMetrics,
   Drawable,
@@ -71,6 +70,7 @@ export {
   EditorInfo,
   ProgressBar,
   Switch,
+  File,
   ForegroundColorSpan,
   LetterSpacingSpan,
   StrikethroughSpan,
