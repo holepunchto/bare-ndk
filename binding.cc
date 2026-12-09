@@ -12,8 +12,10 @@
 #include "lib/clip-data.h"
 #include "lib/clipboard-manager.h"
 #include "lib/color-state-list.h"
+#include "lib/context.h"
 #include "lib/drawable.h"
 #include "lib/edit-text.h"
+#include "lib/file.h"
 #include "lib/frame-callback.h"
 #include "lib/frame-group.h"
 #include "lib/image-view.h"
@@ -70,6 +72,8 @@ bare_ndk_exports(js_env_t *env, js_value_t *value) {
   bare_ndk_window_insets_exports(env, exports);
   bare_ndk_resources_exports(env, exports);
   bare_ndk_theme_exports(env, exports);
+  bare_ndk_context_exports(env, exports);
+  bare_ndk_file_exports(env, exports);
   bare_ndk_activity_exports(env, exports);
   bare_ndk_frame_callback_exports(env, exports);
   bare_ndk_clip_data_exports(env, exports);
