@@ -69,6 +69,7 @@ bare_ndk_state_create(js_env_t *env, js_object_t exports) {
   auto state = new bare_ndk_state_t();
 
   state->registry = bare_jni_registry_create(env, static_cast<js_value_t *>(exports));
+  bare_jni_registry_retain(state->registry);
   state->env = env;
 
   state->next = bare_ndk__states;

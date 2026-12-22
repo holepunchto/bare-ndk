@@ -28,7 +28,7 @@
   "scripts": {
     "format": "prettier --write . && lunte --fix",
     "lint": "prettier --check . && lunte",
-    "test": "bare-native-test --platform android --runtime bare-ndk/runtime test.js"
+    "test": "bare-native-test --platform android --runtime bare-ndk/runtime --after test/after.js test.js"
   },
   "repository": {
     "type": "git",
