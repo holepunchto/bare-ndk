@@ -58,6 +58,7 @@ bare_ndk_view_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("viewSetPadding", bare_ndk__method<"android/view/View", "setPadding", void(int32_t, int32_t, int32_t, int32_t)>)
   BARE_NDK_EXPORT("viewMeasure", bare_ndk__method<"android/view/View", "measure", void(int32_t, int32_t)>)
   BARE_NDK_EXPORT("viewClearFocus", bare_ndk__method<"android/view/View", "clearFocus", void()>)
+  BARE_NDK_EXPORT("viewSetFocusableInTouchMode", bare_ndk__method<"android/view/View", "setFocusableInTouchMode", void(bool)>)
   BARE_NDK_EXPORT("viewRefreshDrawableState", bare_ndk__method<"android/view/View", "refreshDrawableState", void()>)
   BARE_NDK_EXPORT("viewJumpDrawablesToCurrentState", bare_ndk__method<"android/view/View", "jumpDrawablesToCurrentState", void()>)
   BARE_NDK_EXPORT("viewGetRootView", bare_ndk__method<"android/view/View", "getRootView", java_object_t<"android/view/View">()>)

@@ -42,6 +42,12 @@ interface NDKView<M extends Record<keyof M, unknown[]> = {}> extends NDKObject<N
 
   clearFocus(): this
 
+  /**
+   * Whether the view can take the focus once the screen has been touched. Android then only gives
+   * the focus to views made for it, such as a field.
+   */
+  setFocusableInTouchMode(focusable: boolean): this
+
   isEnabled(): boolean
 
   setEnabled(enabled: boolean): this
