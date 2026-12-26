@@ -6,6 +6,8 @@
 #include <js.h>
 #include <jstl/std.h>
 
+#include <string>
+
 #include "bridging.h"
 
 // Matches `Activity`, which is where the mask is checked.
@@ -37,6 +39,7 @@ bare_ndk_activity_exports(js_env_t *env, js_object_t exports) {
   BARE_NDK_EXPORT("activityEventMask", bare_ndk__method<"to/holepunch/bare/Activity", "setEvents", void(int32_t)>)
   BARE_NDK_EXPORT("activitySetContentView", bare_ndk__method<"android/app/Activity", "setContentView", void(java_object_t<"android/view/View">)>)
   BARE_NDK_EXPORT("activityGetWindow", bare_ndk__method<"android/app/Activity", "getWindow", java_object_t<"android/view/Window">()>)
+  BARE_NDK_EXPORT("activityOpenURL", bare_ndk__static_method<"to/holepunch/bare/ndk/Activity", "openURL", bool(java_object_t<"android/app/Activity">, std::string)>)
 
   BARE_NDK_CONSTANT("ACTIVITY_EVENT_CONFIGURATION_CHANGED", bare_ndk_activity_event_configuration_changed)
 }

@@ -282,3 +282,10 @@ test('a timer set from a Java callback fires on time', async (t) => {
 
   t.ok(elapsed < 1000, `fired after ${elapsed} ms`)
 })
+
+test('only web links can start a browsing activity', (t) => {
+  t.equal(Activity.openURL('file:///tmp/example'), false)
+  t.equal(Activity.openURL('javascript:void(0)'), false)
+  t.equal(Activity.openURL('https:///'), false)
+  t.throws(() => Activity.openURL('https://example.org/\0'), /null bytes/)
+})
