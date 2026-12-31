@@ -7,6 +7,9 @@ import NDKWindow = require('./window')
 interface NDKActivity extends NDKContext<NDKActivity.Events> {
   getWindow(): NDKWindow
 
+  /** Ask Android to open an HTTP or HTTPS URL. Returns whether an activity was started. */
+  openURL(url: string): boolean
+
   /** Show `view` as the whole content of the activity. */
   setContentView(view: Wrapper): this
 }

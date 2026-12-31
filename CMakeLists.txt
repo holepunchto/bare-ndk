@@ -45,6 +45,7 @@ add_dex(
 add_dex(
   bare_ndk_classes
   SOURCES
+    lib/Activity.java
     lib/AlertDialogBuilder.java
     lib/EditText.java
     lib/FrameCallback.java
